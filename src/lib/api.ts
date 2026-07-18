@@ -27,11 +27,6 @@ api.interceptors.response.use(
     // Only true auth *mutations* are excluded from the refresh-retry flow:
     // - /refresh/ must be excluded or a failed refresh would try to refresh itself (infinite loop).
     // - /login/ and /settings/(password-type endpoints) 401s mean "wrong credentials", not "stale token" — retrying would be wrong.
-    // /me/ is deliberately NOT excluded: it's a read of session state, and a
-    // 401 there commonly just means the short-lived access token expired,
-    // which is exactly what the refresh flow exists to fix. Excluding it
-    // caused valid sessions with an expired access token (e.g. after a
-    // browser refresh) to be misread as "logged out".
     const isAuthMutation =
       originalRequest.url?.includes("/api/auth/refresh/") ||
       originalRequest.url?.includes("/api/auth/login/") ||
@@ -45,23 +40,33 @@ api.interceptors.response.use(
           .then(() => api(originalRequest))
           .catch((err) => Promise.reject(err));
       }
+
       originalRequest._retry = true;
       isRefreshing = true;
+
       try {
-        await api.post("/api/auth/refresh/");
+        // Use standard axios to perform the token refresh. This completely isolates 
+        // the refresh request from the instance interceptors, killing infinite loop loops.
+        await axios.post(
+          `${process.env.NEXT_PUBLIC_API_URL || ""}/api/auth/refresh/`,
+          {},
+          { withCredentials: true }
+        );
+        
         processQueue(null);
         return api(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError);
-        // Don't force-navigate here for /me/ calls — let the caller (React
-        // Query in AuthProvider) resolve to "logged out" naturally and let
-        // ProtectedRoute's redirect effect handle navigation. Forcing a
-        // hard navigation from inside the interceptor can race with
-        // client-side routing and cause the exact "stuck" states we're
-        // trying to eliminate.
-        if (!originalRequest.url?.includes("/api/auth/me/")) {
+        
+        // Immediately reset interceptor lockouts to prevent runaway chains
+        isRefreshing = false;
+        failedQueue = [];
+        
+        // Force an immediate redirect to the login screen if the refresh token completely fails
+        if (typeof window !== "undefined") {
           window.location.href = "/login";
         }
+        
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;

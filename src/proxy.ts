@@ -9,12 +9,6 @@ const protectedRoutes = [
   "/settings",
 ];
 
-const authRoutes = [
-  "/login",
-  "/signup",
-  "/forgot-password",
-];
-
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isAuthenticated = !!request.cookies.get("refresh_token")?.value;
@@ -28,12 +22,13 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  const isAuthPage = authRoutes.some((route) =>
-    pathname === route || pathname.startsWith(`${route}/`)
-  );
-  if (isAuthPage && isAuthenticated) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
-  }
+  // Intentionally no "authRoutes -> redirect to /dashboard" block here.
+  // The refresh_token cookie's *presence* doesn't mean it's still valid —
+  // only the backend /me/ check can confirm that. Trusting the cookie here
+  // caused a redirect loop for expired sessions (login -> dashboard ->
+  // 401 -> refresh fails -> login -> dashboard -> ...).
+  // The login page itself redirects away client-side once useAuth()
+  // confirms a real, live session.
 
   return NextResponse.next();
 }
@@ -45,9 +40,6 @@ export const config = {
     "/cover-letter/:path*",
     "/jobs/:path*",
     "/settings/:path*",
-    "/login",
-    "/signup",
-    "/forgot-password",
     "/reset-password/:path*",
   ],
 };

@@ -1,6 +1,5 @@
 "use client";
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -16,14 +15,15 @@ const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
   password: z.string().min(1, "Password is required"),
 });
-
 type LoginForm = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirect = searchParams.get("redirect") || "/dashboard";
-  const { login } = useAuth();
+  // Default target is now "/" since home renders the dashboard for
+  // authenticated users in place — we no longer push straight to /dashboard.
+  const redirect = searchParams.get("redirect") || "/";
+  const { login, isAuthenticated, isLoading: authLoading } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -35,6 +35,17 @@ export default function LoginPage() {
   } = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
   });
+
+  // If a real, confirmed session already exists (useAuth's /me/ check
+  // resolved as authenticated), leave the login page. This only fires once
+  // authLoading is false, so it never acts on a stale/expired cookie —
+  // only on a backend-confirmed session. This replaces the old
+  // middleware-based "authRoutes -> /dashboard" redirect that caused loops.
+  useEffect(() => {
+    if (!authLoading && isAuthenticated) {
+      router.replace(redirect);
+    }
+  }, [authLoading, isAuthenticated, redirect, router]);
 
   const onSubmit = async (data: LoginForm) => {
     setIsLoading(true);
@@ -49,6 +60,16 @@ export default function LoginPage() {
     }
   };
 
+  // Avoid flashing the login form while we're still confirming whether
+  // the user already has a valid session, or during the replace() above.
+  if (authLoading || isAuthenticated) {
+    return (
+      <div className="bg-surface border border-border rounded-2xl p-6 flex items-center justify-center min-h-[300px]">
+        <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
   return (
     <div className="bg-surface border border-border rounded-2xl p-6">
       <div className="text-center mb-8">
@@ -60,9 +81,7 @@ export default function LoginPage() {
           Sign in to your MyCareerKits account
         </p>
       </div>
-
       {error && <FormErrorBanner message={error} />}
-
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
           <label className="block text-sm text-text-secondary mb-1.5">Email</label>
@@ -78,7 +97,6 @@ export default function LoginPage() {
             <p className="mt-1 text-xs text-danger">{errors.email.message}</p>
           )}
         </div>
-
         <div>
           <label className="block text-sm text-text-secondary mb-1.5">Password</label>
           <div className="relative">
@@ -107,7 +125,6 @@ export default function LoginPage() {
             <p className="mt-1 text-xs text-danger">{errors.password.message}</p>
           )}
         </div>
-
         <div className="flex items-center justify-between">
           <Link
             href="/forgot-password"
@@ -116,7 +133,6 @@ export default function LoginPage() {
             Forgot password?
           </Link>
         </div>
-
         <button
           type="submit"
           disabled={isLoading}
@@ -132,7 +148,6 @@ export default function LoginPage() {
           )}
         </button>
       </form>
-
       <div className="relative my-6">
         <div className="absolute inset-0 flex items-center">
           <div className="w-full border-t border-border" />
@@ -141,9 +156,7 @@ export default function LoginPage() {
           <span className="bg-surface px-2 text-text-secondary">or</span>
         </div>
       </div>
-
       <GoogleAuthButton />
-
       <p className="mt-6 text-center text-sm text-text-secondary">
         Don&apos;t have an account?{" "}
         <Link href="/signup" className="text-accent hover:text-accent-dark transition-colors font-medium">
