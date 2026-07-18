@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 import { Linkedin, Facebook, Instagram, Sparkles } from "lucide-react";
 import footerConfig from "@/config/footer.json";
 import type { FooterConfig } from "@/types";
@@ -21,12 +21,12 @@ const socialIcons: Record<string, React.ReactNode> = {
   facebook: <Facebook className="w-4 h-4" />,
 };
 
-const columnReveal = {
+const columnReveal: Variants = {
   hidden: { opacity: 0, y: 14 },
   show: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { duration: 0.5, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] },
+    transition: { duration: 0.5, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] as const },
   }),
 };
 

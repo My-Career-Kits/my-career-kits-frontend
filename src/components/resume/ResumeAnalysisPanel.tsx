@@ -1,6 +1,5 @@
 "use client";
-
-import { motion } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 import { CheckCircle, AlertTriangle } from "lucide-react";
 import type { ResumeAnalysis } from "@/types";
 import ScoreRing from "@/components/shared/ScoreRing";
@@ -10,21 +9,19 @@ interface ResumeAnalysisPanelProps {
   analysis: ResumeAnalysis;
 }
 
-const section = {
+const section: Variants = {
   hidden: { opacity: 0, y: 10 },
   show: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { duration: 0.35, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] },
+    transition: { duration: 0.35, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] as const },
   }),
 };
 
 export default function ResumeAnalysisPanel({ analysis }: ResumeAnalysisPanelProps) {
   // Defensive guard: if analysis is undefined/incomplete (e.g. during refetch), render nothing
   if (!analysis) return null;
-
   let sectionIndex = 0;
-
   return (
     <div className="space-y-8">
       <motion.div
@@ -36,7 +33,6 @@ export default function ResumeAnalysisPanel({ analysis }: ResumeAnalysisPanelPro
       >
         <ScoreRing score={analysis.score} />
       </motion.div>
-
       {analysis.strengths?.length > 0 && (
         <motion.div custom={sectionIndex++} initial="hidden" animate="show" variants={section}>
           <h3 className="text-sm font-semibold text-success mb-3 flex items-center gap-2">
@@ -53,7 +49,6 @@ export default function ResumeAnalysisPanel({ analysis }: ResumeAnalysisPanelPro
           </ul>
         </motion.div>
       )}
-
       {analysis.improvements?.length > 0 && (
         <motion.div custom={sectionIndex++} initial="hidden" animate="show" variants={section}>
           <h3 className="text-sm font-semibold text-warning mb-3 flex items-center gap-2">
@@ -70,7 +65,6 @@ export default function ResumeAnalysisPanel({ analysis }: ResumeAnalysisPanelPro
           </ul>
         </motion.div>
       )}
-
       {analysis.keywords?.length > 0 && (
         <motion.div custom={sectionIndex++} initial="hidden" animate="show" variants={section}>
           <h3 className="text-sm font-semibold text-accent mb-3">Keywords Found</h3>
@@ -81,7 +75,6 @@ export default function ResumeAnalysisPanel({ analysis }: ResumeAnalysisPanelPro
           </div>
         </motion.div>
       )}
-
       {analysis.missing_keywords?.length > 0 && (
         <motion.div custom={sectionIndex++} initial="hidden" animate="show" variants={section}>
           <h3 className="text-sm font-semibold text-danger mb-3">Missing Keywords</h3>
@@ -92,7 +85,6 @@ export default function ResumeAnalysisPanel({ analysis }: ResumeAnalysisPanelPro
           </div>
         </motion.div>
       )}
-
       <p className="text-xs text-text-tertiary">
         Analyzed {new Date(analysis.created_at).toLocaleDateString()}
       </p>

@@ -78,7 +78,7 @@ export async function exportCoverLetterToPdf(coverLetter: CoverLetter, filename:
   const isUploaded = coverLetter.source === "uploaded";
 
   const bodyChildren = isUploaded
-    ? splitIntoParagraphs(coverLetter.raw_text).map((para, i) =>
+    ? splitIntoParagraphs(coverLetter.raw_text ?? "").map((para, i) =>
         createElement(Text, { style: styles.paragraph, key: `raw-${i}` }, para)
       )
     : [
@@ -238,7 +238,7 @@ export async function exportResumeToPdf(
   const isUploaded = resume.source === "uploaded";
 
   if (isUploaded) {
-    const parsed = parseRawResumeText(resume.raw_text);
+    const parsed = parseRawResumeText(resume.raw_text ?? "");
     // Uploaded resumes are the person's own file — we never inject account
     // name/email into it. Only show a header if we actually found a name
     // or contact info IN THE DOCUMENT ITSELF. If not, skip the header

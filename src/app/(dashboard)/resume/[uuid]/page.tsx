@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 import { Pencil, Download, BarChart3, Trash2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import PageTransition from "@/components/shared/PageTransition";
@@ -19,12 +19,12 @@ import { useDeleteResume } from "@/hooks/useDeleteResume";
 import { useAuth } from "@/hooks/useAuth";
 import type { ResumeContent } from "@/types";
 
-const sidebarPanel = {
+const sidebarPanel: Variants = {
   hidden: { opacity: 0, y: 10 },
   show: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { duration: 0.35, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] },
+    transition: { duration: 0.35, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] as const },
   }),
 };
 

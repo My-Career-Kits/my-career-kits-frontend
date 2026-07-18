@@ -63,7 +63,7 @@ export default function ResumePreview({ resume, currentUser }: ResumePreviewProp
   }
 
   if (resume.source === "uploaded") {
-    const paragraphs = reflowRawText(resume.raw_text);
+    const paragraphs = reflowRawText(resume.raw_text ?? "");
     return (
       <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px]">
         {paragraphs.map((para, i) => (

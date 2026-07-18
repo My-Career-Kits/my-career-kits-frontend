@@ -14,7 +14,7 @@ import AIProcessingIndicator from "@/components/shared/AIProcessingIndicator";
 import ResumePreview from "@/components/resume/ResumePreview";
 import { useGenerateResume } from "@/hooks/useGenerateResume";
 import { useAuth } from "@/hooks/useAuth";
-import type { ExperienceLevel, ResumeContent } from "@/types";
+import type { ExperienceLevel, Resume, ResumeContent } from "@/types";
 import { parseBackendError } from "@/lib/api";
 
 // ---------------------------------------------------------------------------
@@ -47,6 +47,8 @@ const generateSchema = z.object({
   achievements: z.array(z.string()).optional(),
   name: z.string().min(2, "Name must be at least 2 characters").or(z.literal("")),
   email: z.string().email("Enter a valid email address").or(z.literal("")),
+  phone: z.string().optional().or(z.literal("")),
+  location: z.string().optional().or(z.literal("")),
 });
 
 type GenerateForm = z.infer<typeof generateSchema>;
@@ -100,6 +102,8 @@ export default function Page() {
   // --- Layout DOM Focus Refs ---
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
+  const locationRef = useRef<HTMLInputElement>(null);
   const roleRef = useRef<HTMLInputElement>(null);
   const skillInputRef = useRef<HTMLInputElement>(null);
   const projectInputRef = useRef<HTMLInputElement>(null);
@@ -131,6 +135,8 @@ export default function Page() {
       achievements: [],
       name: user?.name ?? "",
       email: user?.email ?? "",
+      phone: "",
+      location: "",
     },
   });
 
@@ -141,6 +147,8 @@ export default function Page() {
 
   const nameReg = register("name");
   const emailReg = register("email");
+  const phoneReg = register("phone");
+  const locationReg = register("location");
   const roleReg = register("role");
 
   // ---------------------------------------------------------------------------
@@ -278,6 +286,8 @@ export default function Page() {
       const purePayload: any = {
         name: data.name.trim() || user?.name || "",
         email: data.email.trim() || user?.email || "",
+        phone: data.phone?.trim() || undefined,
+        location: data.location?.trim() || undefined,
         role: data.role.trim(),
         experience_level: data.experience_level,
         skills: cleanStringArray(data.skills),
@@ -422,9 +432,46 @@ export default function Page() {
                     ref={mergeRefs(emailReg.ref, emailRef)}
                     placeholder={user?.email || "your@email.com"}
                     className={inputCls(!!errors.email)}
-                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); roleRef.current?.focus(); } }}
+                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); phoneRef.current?.focus(); } }}
                   />
                   {errors.email && <p className="mt-1.5 text-xs text-danger font-medium">{errors.email.message}</p>}
+                </div>
+              </div>
+
+              {/* Phone + Location — optional contact fields, shown on the
+                  header/PDF only when filled in. */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                  <label htmlFor="phone" className="block text-sm font-medium text-text-secondary mb-2">
+                    Phone <span className="text-text-tertiary font-normal">(optional)</span>
+                  </label>
+                  <input
+                    id="phone"
+                    type="tel"
+                    autoComplete="tel"
+                    disabled={isPending}
+                    {...phoneReg}
+                    ref={mergeRefs(phoneReg.ref, phoneRef)}
+                    placeholder="+1 (555) 123-4567"
+                    className={inputCls(!!errors.phone)}
+                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); locationRef.current?.focus(); } }}
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="location" className="block text-sm font-medium text-text-secondary mb-2">
+                    Location <span className="text-text-tertiary font-normal">(optional)</span>
+                  </label>
+                  <input
+                    id="location"
+                    autoComplete="address-level2"
+                    disabled={isPending}
+                    {...locationReg}
+                    ref={mergeRefs(locationReg.ref, locationRef)}
+                    placeholder="San Francisco, CA"
+                    className={inputCls(!!errors.location)}
+                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); roleRef.current?.focus(); } }}
+                  />
                 </div>
               </div>
 
@@ -786,7 +833,18 @@ export default function Page() {
           {generatedResume && (
             <div className="rounded-2xl border border-border bg-surface p-6 md:p-8 shadow-sm space-y-6">
               <div id="resume-preview" className="overflow-hidden rounded-xl border border-border/60">
-                <ResumePreview content={generatedResume.content} />
+                <ResumePreview
+                    resume={{
+                        uuid: generatedResume.uuid,
+                        title: "Generated Resume",
+                        source: "generated",
+                        content: generatedResume.content,
+                        raw_text: "",
+                        created_at: new Date().toISOString(),
+                        updated_at: new Date().toISOString(),
+                    } as Resume}
+                    currentUser={{ name: user?.name, email: user?.email }}
+                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <button

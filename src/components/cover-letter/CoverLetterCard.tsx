@@ -40,7 +40,11 @@ export default function CoverLetterCard({ coverLetter, index = 0 }: CoverLetterC
       try {
         await updateCoverLetter.mutateAsync({
           uuid: coverLetter.uuid,
-          data: { title: editTitle.trim() },
+          data: {
+            title: editTitle.trim(),
+            company_name: coverLetter.company_name,
+            job_title: coverLetter.job_title,
+          },
         });
       } catch {
         setEditTitle(coverLetter.title);

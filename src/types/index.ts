@@ -19,7 +19,12 @@ export interface ResumeListItem {
   updated_at: string;
 }
 export interface ResumeContent {
-  personal_info: { name: string; email: string };
+  personal_info: {
+    name: string;
+    email: string;
+    phone?: string;
+    location?: string;
+  };
   summary: string;
   skills: string[];
   experience: Array<{
