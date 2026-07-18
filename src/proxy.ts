@@ -10,7 +10,6 @@ const protectedRoutes = [
 ];
 
 const authRoutes = [
-  "/",
   "/login",
   "/signup",
   "/forgot-password",
@@ -41,7 +40,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/",
     "/dashboard/:path*",
     "/resume/:path*",
     "/cover-letter/:path*",

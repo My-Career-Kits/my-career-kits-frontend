@@ -1,4 +1,3 @@
-// AuthProvider.tsx
 "use client";
 import { createContext, useContext, ReactNode } from "react";
 import { usePathname } from "next/navigation";
@@ -16,6 +15,7 @@ interface AuthContextType {
   isError: boolean;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<void>;
+  loginWithGoogle: (code: string) => Promise<void>;
   signup: (data: {
     email: string;
     name: string;
@@ -66,23 +66,27 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   });
 
   const login = async (email: string, password: string) => {
-  await api.post("/api/auth/login/", { email, password });
-  await qc.invalidateQueries({ queryKey: AUTH_KEY });
-  await qc.refetchQueries({ queryKey: AUTH_KEY });
-};
+    const response = await api.post("/api/auth/login/", { email, password });
+    qc.setQueryData(AUTH_KEY, response.data.user);
+  };
+
+  const loginWithGoogle = async (code: string) => {
+    const response = await api.post("/api/auth/google/", { code });
+    qc.setQueryData(AUTH_KEY, response.data.user);
+  };
 
   const signup = async (data: {
-  email: string;
-  name: string;
-  username: string;
-  password: string;
-  password2: string;
-  tc: boolean;
-}) => {
-  await api.post("/api/auth/signup/", data);
-  await qc.invalidateQueries({ queryKey: AUTH_KEY });
-  await qc.refetchQueries({ queryKey: AUTH_KEY });
-};
+    email: string;
+    name: string;
+    username: string;
+    password: string;
+    password2: string;
+    tc: boolean;
+  }) => {
+    const response = await api.post("/api/auth/signup/", data);
+    qc.setQueryData(AUTH_KEY, response.data.user);
+  };
+
   const logout = async () => {
     try {
       await api.post("/api/auth/logout/");
@@ -103,6 +107,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
         isError,
         isAuthenticated: !!user,
         login,
+        loginWithGoogle,
         signup,
         logout,
       }}

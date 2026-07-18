@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { Linkedin, Facebook, Instagram, Sparkles } from "lucide-react";
 import footerConfig from "@/config/footer.json";
 import type { FooterConfig } from "@/types";
@@ -20,6 +21,15 @@ const socialIcons: Record<string, React.ReactNode> = {
   facebook: <Facebook className="w-4 h-4" />,
 };
 
+const columnReveal = {
+  hidden: { opacity: 0, y: 14 },
+  show: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] },
+  }),
+};
+
 export default function Footer() {
   return (
     <footer className="relative bg-surface/20 border-t border-border overflow-hidden">
@@ -30,8 +40,13 @@ export default function Footer() {
       <div className="relative max-w-7xl mx-auto px-6 py-14">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Brand */}
-          <div>
-            {/* Logo — matches Navbar */}
+          <motion.div
+            custom={0}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, margin: "-80px" }}
+            variants={columnReveal}
+          >
             <Link href="/" className="inline-flex items-center gap-2.5 mb-4 group">
               <div className="w-7 h-7 rounded-lg bg-accent/15 border border-accent/25 flex items-center justify-center group-hover:bg-accent/25 transition-colors">
                 <Sparkles className="w-3.5 h-3.5 text-accent" />
@@ -56,10 +71,16 @@ export default function Footer() {
                 </span>
               ))}
             </div>
-          </div>
+          </motion.div>
 
           {/* Platform */}
-          <div>
+          <motion.div
+            custom={1}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, margin: "-80px" }}
+            variants={columnReveal}
+          >
             <h4 className="text-xs font-semibold text-text-primary mb-4 uppercase tracking-widest">
               Platform
             </h4>
@@ -75,10 +96,16 @@ export default function Footer() {
                 </li>
               ))}
             </ul>
-          </div>
+          </motion.div>
 
           {/* Company */}
-          <div>
+          <motion.div
+            custom={2}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, margin: "-80px" }}
+            variants={columnReveal}
+          >
             <h4 className="text-xs font-semibold text-text-primary mb-4 uppercase tracking-widest">
               Company
             </h4>
@@ -94,10 +121,16 @@ export default function Footer() {
                 </li>
               ))}
             </ul>
-          </div>
+          </motion.div>
 
           {/* Legal */}
-          <div>
+          <motion.div
+            custom={3}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, margin: "-80px" }}
+            variants={columnReveal}
+          >
             <h4 className="text-xs font-semibold text-text-primary mb-4 uppercase tracking-widest">
               Legal
             </h4>
@@ -113,11 +146,17 @@ export default function Footer() {
                 </li>
               ))}
             </ul>
-          </div>
+          </motion.div>
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-12 pt-6 border-t border-border flex flex-col md:flex-row items-center justify-between gap-4">
+        <motion.div
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true, margin: "-40px" }}
+          transition={{ duration: 0.4, delay: 0.2 }}
+          className="mt-12 pt-6 border-t border-border flex flex-col md:flex-row items-center justify-between gap-4"
+        >
           <div className="text-xs text-text-tertiary text-center md:text-left">
             <p>{config.legal.copyright}</p>
             <p className="mt-1">
@@ -138,7 +177,7 @@ export default function Footer() {
               </a>
             ))}
           </div>
-        </div>
+        </motion.div>
       </div>
     </footer>
   );

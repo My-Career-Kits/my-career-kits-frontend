@@ -1,3 +1,5 @@
+import { ThemeToggle} from "@/components/shared/ThemeToggle";
+
 export default function AuthLayout({
   children,
 }: {
@@ -5,7 +7,6 @@ export default function AuthLayout({
 }) {
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-6 relative overflow-hidden">
-      {/* Grid pattern */}
       <div
         className="absolute inset-0 opacity-[0.03]"
         style={{
@@ -13,11 +14,14 @@ export default function AuthLayout({
           backgroundSize: "60px 60px",
         }}
       />
-      {/* Gradient orbs */}
       <div className="absolute top-1/4 left-1/4 w-72 h-72 bg-accent/5 rounded-full blur-[100px]" />
       <div className="absolute bottom-1/4 right-1/4 w-72 h-72 bg-purple-500/5 rounded-full blur-[100px]" />
 
-      <div className="relative z-10 w-full max-w-[440px]">
+      <div className="absolute top-6 right-6 z-20">
+        <ThemeToggle />
+      </div>
+
+      <div className="relative z-10 w-full max-w-md">
         {children}
       </div>
     </div>

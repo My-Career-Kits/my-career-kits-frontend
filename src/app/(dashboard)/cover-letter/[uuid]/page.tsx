@@ -2,8 +2,11 @@
 
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Pencil, Download, BarChart3, Trash2 } from "lucide-react";
+import { motion } from "framer-motion";
+import { Pencil, Download, BarChart3, Trash2, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 import PageTransition from "@/components/shared/PageTransition";
+import { exportCoverLetterToPdf } from "@/lib/exportPdf";
 import CoverLetterPreview from "@/components/cover-letter/CoverLetterPreview";
 import CoverLetterEditForm from "@/components/cover-letter/CoverLetterEditForm";
 import ScoreRing from "@/components/shared/ScoreRing";
@@ -16,13 +19,21 @@ import { useUpdateCoverLetter } from "@/hooks/useUpdateCoverLetter";
 import { useDeleteCoverLetter } from "@/hooks/useDeleteCoverLetter";
 import type { CoverLetterContent } from "@/types";
 
+const sidebarPanel = {
+  hidden: { opacity: 0, y: 10 },
+  show: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.35, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] },
+  }),
+};
+
 export default function CoverLetterDetailPage() {
   const params = useParams();
   const router = useRouter();
   const uuid = params.uuid as string;
 
   const { data: coverLetter, isLoading, isError, refetch } = useCoverLetterDetail(uuid);
-  // Fetch existing analysis separately — same pattern as ResumeDetailPage
   const { query: analysisQuery } = useCoverLetterAnalysis(uuid);
   const analysis = analysisQuery.data ?? null;
 
@@ -31,8 +42,9 @@ export default function CoverLetterDetailPage() {
   const [isEditing, setIsEditing] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
 
-  const handleSave = async (content: CoverLetterContent) => {
+  const handleSaveContent = async (content: CoverLetterContent) => {
     if (!coverLetter) return;
     try {
       await updateCoverLetter.mutateAsync({
@@ -42,6 +54,24 @@ export default function CoverLetterDetailPage() {
           company_name: coverLetter.company_name,
           job_title: coverLetter.job_title,
           content,
+        },
+      });
+      setIsEditing(false);
+    } catch {
+      // Toast handled by hook's onError
+    }
+  };
+
+  const handleSaveRawText = async (raw_text: string) => {
+    if (!coverLetter) return;
+    try {
+      await updateCoverLetter.mutateAsync({
+        uuid,
+        data: {
+          title: coverLetter.title,
+          company_name: coverLetter.company_name,
+          job_title: coverLetter.job_title,
+          raw_text,
         },
       });
       setIsEditing(false);
@@ -61,10 +91,14 @@ export default function CoverLetterDetailPage() {
   };
 
   const handleDownloadPDF = async () => {
-    const html2pdf = (await import("html2pdf.js")).default;
-    const element = document.getElementById("cover-letter-preview-detail");
-    if (element) {
-      html2pdf().from(element).save(`${coverLetter?.title || "cover-letter"}.pdf`);
+    if (!coverLetter) return;
+    setIsDownloading(true);
+    try {
+      await exportCoverLetterToPdf(coverLetter, `${coverLetter.title || "cover-letter"}.pdf`);
+    } catch {
+      toast.error("Couldn't generate the PDF. Please try again.");
+    } finally {
+      setIsDownloading(false);
     }
   };
 
@@ -88,19 +122,27 @@ export default function CoverLetterDetailPage() {
     );
   }
 
-  // A previous analysis exists if we fetched one OR the detail says last_analysis_at is set
   const hasAnalysis = !!analysis || !!coverLetter.last_analysis_at;
 
   return (
     <PageTransition>
       <div className="max-w-6xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-
           {/* ── Left — Preview (60%) ── */}
-          <div className="lg:col-span-3">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-3"
+          >
             <div className="rounded-xl border border-border bg-surface p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-text-primary">Cover Letter</h2>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-base font-semibold text-text-primary">{coverLetter.title}</h2>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-medium uppercase tracking-wide bg-white/[0.06] text-text-tertiary">
+                    {coverLetter.source === "uploaded" ? "Uploaded" : "AI Generated"}
+                  </span>
+                </div>
                 {!isEditing && (
                   <div className="flex items-center gap-2">
                     <button
@@ -112,9 +154,14 @@ export default function CoverLetterDetailPage() {
                     </button>
                     <button
                       onClick={handleDownloadPDF}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] text-text-secondary hover:text-accent hover:bg-accent/10 transition-all"
+                      disabled={isDownloading}
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] text-text-secondary hover:text-accent hover:bg-accent/10 transition-all disabled:opacity-50 disabled:pointer-events-none"
                     >
-                      <Download className="w-3.5 h-3.5" />
+                      {isDownloading ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Download className="w-3.5 h-3.5" />
+                      )}
                       PDF
                     </button>
                   </div>
@@ -123,28 +170,38 @@ export default function CoverLetterDetailPage() {
 
               {isEditing ? (
                 <CoverLetterEditForm
-                  content={coverLetter.content}
-                  onSave={handleSave}
+                  coverLetter={coverLetter}
+                  onSaveContent={handleSaveContent}
+                  onSaveRawText={handleSaveRawText}
                   onCancel={() => setIsEditing(false)}
                 />
               ) : (
-                <div id="cover-letter-preview-detail">
-                  <CoverLetterPreview content={coverLetter.content} />
-                </div>
+                <CoverLetterPreview coverLetter={coverLetter} />
               )}
             </div>
-          </div>
+          </motion.div>
 
           {/* ── Right — Sidebar (40%) ── */}
           <div className="lg:col-span-2 space-y-4">
-
             {/* Details */}
-            <div className="rounded-xl border border-border bg-surface p-5">
+            <motion.div
+              custom={0}
+              initial="hidden"
+              animate="show"
+              variants={sidebarPanel}
+              className="rounded-xl border border-border bg-surface p-5"
+            >
               <h3 className="text-sm font-semibold text-text-primary mb-4">Details</h3>
               <div className="space-y-3">
                 <div>
                   <p className="text-xs text-text-tertiary">Title</p>
                   <p className="text-sm text-text-primary">{coverLetter.title}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-text-tertiary">Source</p>
+                  <p className="text-sm text-text-primary">
+                    {coverLetter.source === "uploaded" ? "Uploaded File" : "AI Generated"}
+                  </p>
                 </div>
                 <div>
                   <p className="text-xs text-text-tertiary">Company</p>
@@ -169,23 +226,37 @@ export default function CoverLetterDetailPage() {
                   </div>
                 )}
               </div>
-            </div>
+            </motion.div>
 
-            {/* Analysis score panel — only when analysis data is available */}
+            {/* Analysis score panel */}
             {analysis && (
-              <div className="rounded-xl border border-border bg-surface p-5">
+              <motion.div
+                custom={1}
+                initial="hidden"
+                animate="show"
+                variants={sidebarPanel}
+                className="rounded-xl border border-border bg-surface p-5"
+              >
                 <h3 className="text-sm font-semibold text-text-primary mb-4">Latest Analysis</h3>
                 <div className="flex justify-center mb-4">
                   <ScoreRing score={analysis.score} size={120} strokeWidth={8} />
                 </div>
                 {analysis.improvements?.slice(0, 2).map((imp, i) => (
-                  <p key={i} className="text-xs text-text-secondary mb-1">• {imp}</p>
+                  <p key={i} className="text-xs text-text-secondary mb-1">
+                    • {imp}
+                  </p>
                 ))}
-              </div>
+              </motion.div>
             )}
 
             {/* Actions */}
-            <div className="rounded-xl border border-border bg-surface p-5 space-y-3">
+            <motion.div
+              custom={2}
+              initial="hidden"
+              animate="show"
+              variants={sidebarPanel}
+              className="rounded-xl border border-border bg-surface p-5 space-y-3"
+            >
               <button
                 onClick={() => router.push(`/cover-letter/${uuid}/analysis`)}
                 className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-accent text-black text-sm font-semibold hover:bg-accent-dark transition-colors shadow-[0_0_20px_rgba(0,194,255,0.3)]"
@@ -202,7 +273,7 @@ export default function CoverLetterDetailPage() {
                 <Trash2 className="w-4 h-4" />
                 {isDeleting ? "Deleting..." : "Delete Cover Letter"}
               </button>
-            </div>
+            </motion.div>
           </div>
         </div>
       </div>

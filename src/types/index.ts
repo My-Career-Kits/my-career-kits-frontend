@@ -2,16 +2,18 @@ export interface User {
   id: number;
   email: string;
   name: string;
-  username: string;
+  username: string | null;
   bio: string | null;
 }
 export interface UserSettings {
   email_notif: boolean;
   job_alerts: boolean;
 }
+export type ResumeSource = "generated" | "uploaded";
 export interface ResumeListItem {
   uuid: string;
   title: string;
+  source: ResumeSource;
   score: number | null;
   created_at: string;
   updated_at: string;
@@ -43,13 +45,17 @@ export interface Resume {
   uuid: string;
   title: string;
   content: ResumeContent;
+  raw_text: string | null;
+  source: ResumeSource;
   analysis: ResumeAnalysis | null;
   created_at: string;
   updated_at: string;
 }
+export type CoverLetterSource = "generated" | "uploaded";
 export interface CoverLetterListItem {
   uuid: string;
   title: string;
+  source: CoverLetterSource;
   score: number | null;
   company_name: string;
   job_title: string;
@@ -78,8 +84,10 @@ export interface CoverLetter {
   company_name: string;
   job_title: string;
   content: CoverLetterContent;
+  raw_text: string | null;
+  source: CoverLetterSource;
   resume: number | null;
-  analysis: CoverLetterAnalysis | null; // added — mirrors Resume.analysis
+  analysis: CoverLetterAnalysis | null;
   created_at: string;
   updated_at: string;
   last_analysis_at: string | null;

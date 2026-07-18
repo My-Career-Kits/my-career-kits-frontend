@@ -3,6 +3,7 @@ import { useEffect } from "react";
 
 type Theme = "dark" | "light" | "system";
 const STORAGE_KEY = "theme";
+const DEFAULT_THEME: Theme = "light";
 
 function applyTheme(theme: Theme) {
   const root = document.documentElement;
@@ -18,17 +19,17 @@ function applyTheme(theme: Theme) {
 function getSafeTheme(): Theme {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return "dark";
+    if (!raw) return DEFAULT_THEME;
     // Guard against old JSON format like {"theme":"dark"}
     if (raw.startsWith("{")) {
       const parsed = JSON.parse(raw);
-      const t = parsed?.theme ?? "dark";
+      const t = parsed?.theme ?? DEFAULT_THEME;
       localStorage.setItem(STORAGE_KEY, t); // fix the bad value
       return t as Theme;
     }
     return raw as Theme;
   } catch {
-    return "dark";
+    return DEFAULT_THEME;
   }
 }
 
@@ -36,7 +37,6 @@ export default function ThemeProvider({ children }: { children: React.ReactNode 
   useEffect(() => {
     const theme = getSafeTheme();
     applyTheme(theme);
-
     const handler = (e: StorageEvent) => {
       if (e.key === STORAGE_KEY && e.newValue && !e.newValue.startsWith("{")) {
         applyTheme(e.newValue as Theme);

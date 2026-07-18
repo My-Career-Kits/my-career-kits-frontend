@@ -9,6 +9,8 @@ import { z } from "zod";
 import { Sparkles, Loader2, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { parseBackendError } from "@/lib/api";
+import FormErrorBanner from "@/components/shared/FormErrorBanner";
+import GoogleAuthButton from "@/components/shared/GoogleAuthButton";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -48,7 +50,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="glass-card rounded-2xl p-8">
+    <div className="bg-surface border border-border rounded-2xl p-6">
       <div className="text-center mb-8">
         <div className="w-12 h-12 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center mx-auto mb-4">
           <Sparkles className="w-6 h-6 text-accent" />
@@ -59,11 +61,7 @@ export default function LoginPage() {
         </p>
       </div>
 
-      {error && (
-        <div className="mb-4 p-3 rounded-lg bg-red-950/30 border border-red-900/50 text-red-400 text-sm">
-          {error}
-        </div>
-      )}
+      {error && <FormErrorBanner message={error} />}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
@@ -98,7 +96,6 @@ export default function LoginPage() {
               className="absolute inset-y-0 right-0 flex items-center px-3 text-text-secondary hover:text-text-primary transition-colors"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
-              {/* Updated icon logic: EyeOff (slashed eye) shows when password is hidden */}
               {showPassword ? (
                 <Eye className="w-4 h-4" />
               ) : (
@@ -135,6 +132,17 @@ export default function LoginPage() {
           )}
         </button>
       </form>
+
+      <div className="relative my-6">
+        <div className="absolute inset-0 flex items-center">
+          <div className="w-full border-t border-border" />
+        </div>
+        <div className="relative flex justify-center text-xs">
+          <span className="bg-surface px-2 text-text-secondary">or</span>
+        </div>
+      </div>
+
+      <GoogleAuthButton />
 
       <p className="mt-6 text-center text-sm text-text-secondary">
         Don&apos;t have an account?{" "}

@@ -1,19 +1,25 @@
-
 "use client";
-
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import api, { parseBackendError } from "@/lib/api";
-import type { CoverLetter } from "@/types";
+import type { CoverLetter, CoverLetterContent } from "@/types";
 import { queryClient } from "@/lib/queryClient";
 
-async function updateCoverLetter(uuid: string, data: unknown): Promise<CoverLetter> {
+interface UpdateCoverLetterData {
+  title: string;
+  company_name: string;
+  job_title: string;
+  content?: CoverLetterContent;
+  raw_text?: string;
+}
+
+async function updateCoverLetter(uuid: string, data: UpdateCoverLetterData): Promise<CoverLetter> {
   const response = await api.put(`/api/coverletter/${uuid}/`, data);
   return response.data;
 }
 
 export function useUpdateCoverLetter() {
-  return useMutation<CoverLetter, unknown, { uuid: string; data: unknown }>({
+  return useMutation<CoverLetter, unknown, { uuid: string; data: UpdateCoverLetterData }>({
     mutationFn: ({ uuid, data }) => updateCoverLetter(uuid, data),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["coverLetter", variables.uuid] });

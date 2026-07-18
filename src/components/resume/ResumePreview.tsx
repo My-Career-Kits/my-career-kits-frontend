@@ -1,43 +1,121 @@
 "use client";
-
-import type { ResumeContent } from "@/types";
+import type { Resume } from "@/types";
+import { resolveResumeHeader, buildContactLine } from "@/lib/resumeHeader";
 
 interface ResumePreviewProps {
-  content: ResumeContent;
+  resume: Resume;
+  /**
+   * Pass the logged-in user's name/email here (e.g. from useAuth()) so that
+   * if content.personal_info is missing, we fall back to the account owner's
+   * real info instead of resume.title. Optional — if omitted, we just show
+   * a placeholder.
+   *
+   * Example in the parent page:
+   *   const { user } = useAuth();
+   *   <ResumePreview resume={resume} currentUser={{ name: user?.name, email: user?.email }} />
+   */
+  currentUser?: { name?: string; email?: string };
 }
 
-export default function ResumePreview({ content }: ResumePreviewProps) {
+/**
+ * Extracted PDF text often has a hard line break every ~15 words (an
+ * artifact of the original PDF's layout), plus hyphenated words split
+ * across lines ("environ-\nments"). Rendered as-is, that produces the
+ * broken, choppy look. This just reflows those wrap artifacts back into
+ * normal readable text — real paragraph breaks (blank lines in the
+ * source) are preserved; only the mid-sentence wrap breaks are removed.
+ * This does not restructure the display in any other way.
+ */
+function reflowRawText(rawText: string): string[] {
+  return rawText
+    .split(/\n\s*\n/) // real paragraph breaks = blank lines
+    .map((block) =>
+      block
+        .replace(/-\n\s*/g, "") // "environ-\nments" -> "environments"
+        .replace(/\s*\n\s*/g, " ") // remaining line breaks are just wrap artifacts -> space
+        .trim()
+    )
+    .filter((block) => block.length > 0);
+}
+
+/**
+ * On-screen viewer only. Uploaded resumes (no structured `content`) show
+ * their raw extracted text, reflowed for readability (see reflowRawText) —
+ * this component does not otherwise restructure or add anything to an
+ * uploaded file's display.
+ *
+ * Generated resumes use resolveResumeHeader for the name/contact header,
+ * shared with the PDF export so both stay in sync.
+ *
+ * PDF export does not read from this component — see exportResumeToPdf.
+ */
+export default function ResumePreview({ resume, currentUser }: ResumePreviewProps) {
+  // Belt-and-suspenders: the parent page should never render this with an
+  // undefined resume, but if it ever does (a future refactor, a different
+  // caller, race condition, etc.), fail soft instead of throwing a
+  // TypeError that crashes the whole page.
+  if (!resume) {
+    return (
+      <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px] flex items-center justify-center text-text-tertiary text-sm">
+        Loading resume...
+      </div>
+    );
+  }
+
+  if (resume.source === "uploaded") {
+    const paragraphs = reflowRawText(resume.raw_text);
+    return (
+      <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px]">
+        {paragraphs.map((para, i) => (
+          <p key={i} className="font-sans text-sm leading-relaxed text-text-secondary mb-4 last:mb-0">
+            {para}
+          </p>
+        ))}
+      </div>
+    );
+  }
+
+  const content = resume.content;
+  const header = resolveResumeHeader(resume, currentUser);
+  const contactLine = buildContactLine(header);
+  const skills = content?.skills ?? [];
+  const experience = content?.experience ?? [];
+  const education = content?.education ?? [];
+  const projects = content?.projects ?? [];
+  const certifications = content?.certifications ?? [];
+  const achievements = content?.achievements ?? [];
+
   return (
-    <div className="bg-white text-gray-900 rounded-xl p-8 shadow-lg max-w-3xl mx-auto">
+    <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px] text-text-primary">
       {/* Header */}
-      <div className="border-b-2 border-gray-200 pb-4 mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">
-          {content.personal_info.name}
-        </h1>
-        <p className="text-sm text-gray-600 mt-1">{content.personal_info.email}</p>
+      <div className="border-b border-border pb-4 mb-6 text-center">
+        <h1 className="text-2xl font-bold text-text-primary">{header.name}</h1>
+        {contactLine && (
+          <p className="text-sm text-text-secondary mt-1.5">{contactLine}</p>
+        )}
       </div>
 
       {/* Summary */}
-      {content.summary && (
-        <div className="mb-6">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-gray-500 mb-2">
+      {content?.summary && (
+        <div className="mb-5">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-text-tertiary mb-1.5">
             Professional Summary
           </h2>
-          <p className="text-sm leading-relaxed text-gray-700">{content.summary}</p>
+          <p className="text-sm leading-relaxed text-text-secondary">{content.summary}</p>
         </div>
       )}
 
       {/* Skills */}
-      {content.skills.length > 0 && (
-        <div className="mb-6">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-gray-500 mb-2">
+      {skills.length > 0 && (
+        <div className="mb-5">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-text-tertiary mb-1.5">
             Skills
           </h2>
           <div className="flex flex-wrap gap-2">
-            {content.skills.map((skill, i) => (
+            {skills.map((skill, i) => (
               <span
                 key={i}
-                className="px-2.5 py-1 rounded-full text-xs bg-gray-100 text-gray-700"
+                className="px-2.5 py-1 rounded-full text-xs bg-background border border-border text-text-secondary"
               >
                 {skill}
               </span>
@@ -47,24 +125,22 @@ export default function ResumePreview({ content }: ResumePreviewProps) {
       )}
 
       {/* Experience */}
-      {content.experience.length > 0 && (
-        <div className="mb-6">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-gray-500 mb-3">
+      {experience.length > 0 && (
+        <div className="mb-5">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-text-tertiary mb-2">
             Experience
           </h2>
-          <div className="space-y-4">
-            {content.experience.map((exp, i) => (
+          <div className="space-y-3.5">
+            {experience.map((exp, i) => (
               <div key={i}>
                 <div className="flex justify-between items-baseline">
-                  <h3 className="text-sm font-semibold text-gray-900">
-                    {exp.job_title}
-                  </h3>
-                  <span className="text-xs text-gray-500">{exp.duration}</span>
+                  <h3 className="text-sm font-semibold text-text-primary">{exp.job_title}</h3>
+                  <span className="text-xs text-text-tertiary">{exp.duration}</span>
                 </div>
-                <p className="text-xs text-gray-600 mb-1">{exp.company}</p>
+                <p className="text-xs text-text-secondary mb-1">{exp.company}</p>
                 <ul className="list-disc list-inside space-y-1">
-                  {exp.bullet_points.map((point, j) => (
-                    <li key={j} className="text-xs text-gray-700 leading-relaxed">
+                  {(exp.bullet_points ?? []).map((point, j) => (
+                    <li key={j} className="text-xs text-text-secondary leading-relaxed">
                       {point}
                     </li>
                   ))}
@@ -76,14 +152,14 @@ export default function ResumePreview({ content }: ResumePreviewProps) {
       )}
 
       {/* Education */}
-      {content.education.length > 0 && (
-        <div className="mb-6">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-gray-500 mb-2">
+      {education.length > 0 && (
+        <div className="mb-5">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-text-tertiary mb-1.5">
             Education
           </h2>
           <ul className="space-y-1">
-            {content.education.map((edu, i) => (
-              <li key={i} className="text-sm text-gray-700">
+            {education.map((edu, i) => (
+              <li key={i} className="text-sm text-text-secondary">
                 {edu}
               </li>
             ))}
@@ -92,14 +168,14 @@ export default function ResumePreview({ content }: ResumePreviewProps) {
       )}
 
       {/* Projects */}
-      {content.projects.length > 0 && (
-        <div className="mb-6">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-gray-500 mb-2">
+      {projects.length > 0 && (
+        <div className="mb-5">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-text-tertiary mb-1.5">
             Projects
           </h2>
           <ul className="space-y-1">
-            {content.projects.map((proj, i) => (
-              <li key={i} className="text-sm text-gray-700">
+            {projects.map((proj, i) => (
+              <li key={i} className="text-sm text-text-secondary">
                 {proj}
               </li>
             ))}
@@ -108,14 +184,14 @@ export default function ResumePreview({ content }: ResumePreviewProps) {
       )}
 
       {/* Certifications */}
-      {content.certifications.length > 0 && (
-        <div className="mb-6">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-gray-500 mb-2">
+      {certifications.length > 0 && (
+        <div className="mb-5">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-text-tertiary mb-1.5">
             Certifications
           </h2>
           <ul className="space-y-1">
-            {content.certifications.map((cert, i) => (
-              <li key={i} className="text-sm text-gray-700">
+            {certifications.map((cert, i) => (
+              <li key={i} className="text-sm text-text-secondary">
                 {cert}
               </li>
             ))}
@@ -124,14 +200,14 @@ export default function ResumePreview({ content }: ResumePreviewProps) {
       )}
 
       {/* Achievements */}
-      {content.achievements.length > 0 && (
+      {achievements.length > 0 && (
         <div>
-          <h2 className="text-sm font-bold uppercase tracking-wider text-gray-500 mb-2">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-text-tertiary mb-1.5">
             Achievements
           </h2>
           <ul className="space-y-1">
-            {content.achievements.map((ach, i) => (
-              <li key={i} className="text-sm text-gray-700">
+            {achievements.map((ach, i) => (
+              <li key={i} className="text-sm text-text-secondary">
                 {ach}
               </li>
             ))}

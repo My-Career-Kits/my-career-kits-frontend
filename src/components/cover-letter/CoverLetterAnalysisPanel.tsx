@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import { CheckCircle, AlertTriangle } from "lucide-react";
 import type { CoverLetterAnalysis } from "@/types";
 import ScoreRing from "@/components/shared/ScoreRing";
@@ -9,18 +10,35 @@ interface CoverLetterAnalysisPanelProps {
   analysis: CoverLetterAnalysis;
 }
 
+const section = {
+  hidden: { opacity: 0, y: 10 },
+  show: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.35, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] },
+  }),
+};
+
 export default function CoverLetterAnalysisPanel({ analysis }: CoverLetterAnalysisPanelProps) {
   // Defensive guard: if analysis is undefined/incomplete (e.g. during refetch), render nothing
-  if (!analysis?.score) return null;
+  if (!analysis) return null;
+
+  let sectionIndex = 0;
 
   return (
     <div className="space-y-8">
-      <div className="flex justify-center">
+      <motion.div
+        custom={sectionIndex++}
+        initial="hidden"
+        animate="show"
+        variants={section}
+        className="flex justify-center"
+      >
         <ScoreRing score={analysis.score} />
-      </div>
+      </motion.div>
 
       {analysis.strengths?.length > 0 && (
-        <div>
+        <motion.div custom={sectionIndex++} initial="hidden" animate="show" variants={section}>
           <h3 className="text-sm font-semibold text-success mb-3 flex items-center gap-2">
             <CheckCircle className="w-4 h-4" />
             Strengths
@@ -33,11 +51,11 @@ export default function CoverLetterAnalysisPanel({ analysis }: CoverLetterAnalys
               </li>
             ))}
           </ul>
-        </div>
+        </motion.div>
       )}
 
       {analysis.improvements?.length > 0 && (
-        <div>
+        <motion.div custom={sectionIndex++} initial="hidden" animate="show" variants={section}>
           <h3 className="text-sm font-semibold text-warning mb-3 flex items-center gap-2">
             <AlertTriangle className="w-4 h-4" />
             Improvements
@@ -50,29 +68,29 @@ export default function CoverLetterAnalysisPanel({ analysis }: CoverLetterAnalys
               </li>
             ))}
           </ul>
-        </div>
+        </motion.div>
       )}
 
       {analysis.keywords?.length > 0 && (
-        <div>
+        <motion.div custom={sectionIndex++} initial="hidden" animate="show" variants={section}>
           <h3 className="text-sm font-semibold text-accent mb-3">Keywords Found</h3>
           <div className="flex flex-wrap gap-2">
             {analysis.keywords.map((keyword, i) => (
               <BadgePill key={i} label={keyword} variant="accent" />
             ))}
           </div>
-        </div>
+        </motion.div>
       )}
 
       {analysis.missing_keywords?.length > 0 && (
-        <div>
+        <motion.div custom={sectionIndex++} initial="hidden" animate="show" variants={section}>
           <h3 className="text-sm font-semibold text-danger mb-3">Missing Keywords</h3>
           <div className="flex flex-wrap gap-2">
             {analysis.missing_keywords.map((keyword, i) => (
               <BadgePill key={i} label={keyword} variant="danger" />
             ))}
           </div>
-        </div>
+        </motion.div>
       )}
 
       <p className="text-xs text-text-tertiary">

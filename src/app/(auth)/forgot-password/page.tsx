@@ -8,6 +8,7 @@ import { z } from "zod";
 import { ArrowLeft, Mail, Loader2, CheckCircle } from "lucide-react";
 import api from "@/lib/api";
 import { parseBackendError } from "@/lib/api";
+import FormErrorBanner from "@/components/shared/FormErrorBanner";
 
 const forgotSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -74,11 +75,7 @@ export default function ForgotPasswordPage() {
         </p>
       </div>
 
-      {error && (
-        <div className="mb-4 p-3 rounded-lg bg-red-950/30 border border-red-900/50 text-red-400 text-sm">
-          {error}
-        </div>
-      )}
+      {error && <FormErrorBanner message={error} />}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>

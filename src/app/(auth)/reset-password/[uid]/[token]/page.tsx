@@ -9,6 +9,7 @@ import { z } from "zod";
 import { Loader2, CheckCircle } from "lucide-react";
 import api from "@/lib/api";
 import { parseBackendError } from "@/lib/api";
+import FormErrorBanner from "@/components/shared/FormErrorBanner";
 
 const resetSchema = z
   .object({
@@ -64,10 +65,7 @@ export default function ResetPasswordPage() {
         <p className="text-sm text-text-secondary mb-4">
           Your password has been updated. Redirecting to login...
         </p>
-        <Link
-          href="/login"
-          className="text-sm text-accent hover:text-accent-dark transition-colors"
-        >
+        <Link href="/login" className="text-sm text-accent hover:text-accent-dark transition-colors">
           Go to login
         </Link>
       </div>
@@ -78,16 +76,10 @@ export default function ResetPasswordPage() {
     <div className="glass-card rounded-2xl p-8">
       <div className="text-center mb-8">
         <h1 className="text-2xl font-bold text-text-primary">Set new password</h1>
-        <p className="text-sm text-text-secondary mt-1">
-          Enter your new password below
-        </p>
+        <p className="text-sm text-text-secondary mt-1">Enter your new password below</p>
       </div>
 
-      {error && (
-        <div className="mb-4 p-3 rounded-lg bg-red-950/30 border border-red-900/50 text-red-400 text-sm">
-          {error}
-        </div>
-      )}
+      {error && <FormErrorBanner message={error} />}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>

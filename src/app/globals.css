@@ -1,98 +1,85 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
 @layer base {
+  html {
+    /* Scales every rem-based text size across the whole app (text-sm,
+       text-base, headings, and the clamp()-based hero/section headings on
+       marketing pages) down by ~6% in one place — 16px root becomes 15px,
+       so text-base (1rem) renders at 15px instead of 16px, text-sm (0.875rem)
+       at ~13px instead of 14px, and so on proportionally. This is the single
+       lever for "everything feels a bit big" instead of editing every
+       text-* class across every component. */
+    font-size: 93.75%;
+  }
   :root {
-    --background: #080C14;
-    --surface: #0D1321;
-    --surface-elevated: #111827;
-    --border: #1E2D45;
-    --border-bright: #2A3F5F;
+    --background: #161D2E;
+    --surface: #1E2740;
+    --surface-elevated: #263252;
+    --border: #364766;
+    --border-bright: #4A5F87;
     --accent: #00C2FF;
     --accent-glow: rgba(0, 194, 255, 0.15);
     --accent-dark: #0099CC;
     --success: #10B981;
     --warning: #F59E0B;
     --danger: #EF4444;
-    --text-primary: #F0F6FF;
-    --text-secondary: #8B9BB4;
-    --text-tertiary: #4A5568;
+    --text-primary: #F5F8FF;
+    --text-secondary: #AEBBD4;
+    --text-tertiary: #7887A6;
   }
-
-  html.light {
-    /* Deep muted blues — not bright white */
-    --background: #D6DCE8;
-    --surface: #E2E8F2;
-    --surface-elevated: #CDD4E0;
-
-    /* Borders — visible but soft */
-    --border: #B0BBCC;
-    --border-bright: #8896AA;
-
-    /* Accent — deeper for light bg */
-    --accent: #0088BB;
-    --accent-glow: rgba(0, 136, 187, 0.15);
-    --accent-dark: #006A94;
-
-    /* Status */
-    --success: #047857;
-    --warning: #B45309;
-    --danger: #B91C1C;
-
-    /* Text — strong dark hierarchy */
-    --text-primary: #0D1521;
-    --text-secondary: #2D3A4A;
-    --text-tertiary: #546070;
-  }
-
+html.light {
+    --background: #D6DAE3;
+    --surface: #D6DAE3;
+    --surface-elevated: #DBDFE7;
+    --border: #A8B2C4;
+    --border-bright: #8D97AC;
+    --accent: #006089;
+    --accent-glow: rgba(0, 96, 137, 0.18);
+    --accent-dark: #004A6B;
+    --success: #02593C;
+    --warning: #7A4808;
+    --danger: #8E1717;
+    --text-primary: #070C15;
+    --text-secondary: #29323F;
+    --text-tertiary: #4C5868;
+}
+  
   body {
     background-color: var(--background);
     color: var(--text-primary);
-    font-size: 16px;
+    /* Was a hardcoded 16px, independent of the html font-size above — that
+       would've left body text un-scaled while everything sized with
+       Tailwind's rem utilities shrank around it. Using 1rem instead makes
+       it track the root automatically. */
+    font-size: 1rem;
     line-height: 1.6;
   }
-
   ::selection {
     background-color: rgba(0, 194, 255, 0.2);
     color: var(--text-primary);
   }
-
   /* ──────────────────────────────────────────────────────────────────────────
      Universal Browser Autofill Theme Harmonizer
      ────────────────────────────────────────────────────────────────────────── */
-  
-  /* Create an animation that does nothing structurally, but forces element invalidation */
   @keyframes onAutofillStart { from {} to {} }
-
   input:-webkit-autofill,
   textarea:-webkit-autofill,
   select:-webkit-autofill {
-    /* Bind the animation so the browser continuously watches this element's paint cycle */
     animation-name: onAutofillStart;
     animation-duration: 1ms;
-
-    /* Lock the background using a massive inset shadow matching Dark Mode background */
-    -webkit-box-shadow: 0 0 0px 1000px #080C14 inset !important;
-    
-    /* Force the text fill color directly */
-    -webkit-text-fill-color: #F0F6FF !important;
-    caret-color: #F0F6FF !important;
+    -webkit-box-shadow: 0 0 0px 1000px #161D2E inset !important;
+    -webkit-text-fill-color: #F5F8FF !important;
+    caret-color: #F5F8FF !important;
   }
-
-  /* Target the elements explicitly under light mode to smash through the browser engine cache */
   html.light input:-webkit-autofill,
   html.light textarea:-webkit-autofill,
   html.light select:-webkit-autofill {
-    /* Switch the inset shadow instantly to Light Mode background */
-    -webkit-box-shadow: 0 0 0px 1000px #D6DCE8 inset !important;
-    
-    /* Force the dark text fill color directly */
-    -webkit-text-fill-color: #0D1521 !important;
-    caret-color: #0D1521 !important;
+    -webkit-box-shadow: 0 0 0px 1000px #FFFFFF inset !important;
+    -webkit-text-fill-color: #10182B !important;
+    caret-color: #10182B !important;
   }
 }
-
 @layer utilities {
   .text-gradient {
     background: linear-gradient(to right, #00C2FF, #7B61FF);
@@ -100,23 +87,26 @@
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
-
   .glass-card {
     backdrop-filter: blur(24px);
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.10);
   }
-
   html.light .glass-card {
-    background: rgba(255, 255, 255, 0.4);
-    border: 1px solid rgba(0, 0, 0, 0.08);
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 24px rgba(16, 24, 43, 0.06);
   }
-
   html.light .hover\:bg-white\/\[0\.04\]:hover {
-    background-color: rgba(0, 0, 0, 0.06);
+    background-color: rgba(16, 24, 43, 0.04);
+  }
+  .elevated-shadow {
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
+  }
+  html.light .elevated-shadow {
+    box-shadow: 0 4px 24px rgba(16, 24, 43, 0.08);
   }
 }
-
 /* Move sonner close button to the right side */
 [data-sonner-toast] [data-close-button] {
   left: auto !important;
