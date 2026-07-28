@@ -9,12 +9,10 @@ import PageTransition from "@/components/shared/PageTransition";
 import { exportCoverLetterToPdf } from "@/lib/exportPdf";
 import CoverLetterPreview from "@/components/cover-letter/CoverLetterPreview";
 import CoverLetterEditForm from "@/components/cover-letter/CoverLetterEditForm";
-import ScoreRing from "@/components/shared/ScoreRing";
 import SkeletonCard from "@/components/shared/SkeletonCard";
 import ErrorAlert from "@/components/shared/ErrorAlert";
 import DeleteConfirmModal from "@/components/shared/DeleteConfirmModal";
 import { useCoverLetterDetail } from "@/hooks/useCoverLetterDetail";
-import { useCoverLetterAnalysis } from "@/hooks/useCoverLetterAnalysis";
 import { useUpdateCoverLetter } from "@/hooks/useUpdateCoverLetter";
 import { useDeleteCoverLetter } from "@/hooks/useDeleteCoverLetter";
 import type { CoverLetterContent } from "@/types";
@@ -34,8 +32,6 @@ export default function CoverLetterDetailPage() {
   const uuid = params.uuid as string;
 
   const { data: coverLetter, isLoading, isError, refetch } = useCoverLetterDetail(uuid);
-  const { query: analysisQuery } = useCoverLetterAnalysis(uuid);
-  const analysis = analysisQuery.data ?? null;
 
   const updateCoverLetter = useUpdateCoverLetter();
   const deleteCoverLetter = useDeleteCoverLetter();
@@ -121,8 +117,6 @@ export default function CoverLetterDetailPage() {
       </PageTransition>
     );
   }
-
-  const hasAnalysis = !!analysis || !!coverLetter.last_analysis_at;
 
   return (
     <PageTransition>
@@ -217,52 +211,23 @@ export default function CoverLetterDetailPage() {
                     {new Date(coverLetter.created_at).toLocaleDateString()}
                   </p>
                 </div>
-                {coverLetter.last_analysis_at && (
-                  <div>
-                    <p className="text-xs text-text-tertiary">Last Analysis</p>
-                    <p className="text-sm text-text-primary">
-                      {new Date(coverLetter.last_analysis_at).toLocaleDateString()}
-                    </p>
-                  </div>
-                )}
               </div>
             </motion.div>
 
-            {/* Analysis score panel */}
-            {analysis && (
-              <motion.div
-                custom={1}
-                initial="hidden"
-                animate="show"
-                variants={sidebarPanel}
-                className="rounded-xl border border-border bg-surface p-5"
-              >
-                <h3 className="text-sm font-semibold text-text-primary mb-4">Latest Analysis</h3>
-                <div className="flex justify-center mb-4">
-                  <ScoreRing score={analysis.score} size={120} strokeWidth={8} />
-                </div>
-                {analysis.improvements?.slice(0, 2).map((imp, i) => (
-                  <p key={i} className="text-xs text-text-secondary mb-1">
-                    • {imp}
-                  </p>
-                ))}
-              </motion.div>
-            )}
-
             {/* Actions */}
             <motion.div
-              custom={2}
+              custom={1}
               initial="hidden"
               animate="show"
               variants={sidebarPanel}
               className="rounded-xl border border-border bg-surface p-5 space-y-3"
             >
               <button
-                onClick={() => router.push(`/cover-letter/${uuid}/analysis`)}
+                onClick={() => router.push(`/ats-scorer/cover-letter/${uuid}`)}
                 className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-accent text-black text-sm font-semibold hover:bg-accent-dark transition-colors shadow-[0_0_20px_rgba(0,194,255,0.3)]"
               >
                 <BarChart3 className="w-4 h-4" />
-                {hasAnalysis ? "Re-analyze" : "Run Analysis"}
+                Get ATS Score
               </button>
 
               <button

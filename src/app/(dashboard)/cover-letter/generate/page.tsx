@@ -8,6 +8,7 @@ import { z } from "zod";
 import { motion, AnimatePresence } from "framer-motion";
 import { Loader2, Sparkles, FileText } from "lucide-react";
 import { toast } from "sonner";
+import DocumentSelect from "@/components/shared/DocumentSelect";
 import PageTransition from "@/components/shared/PageTransition";
 import AIProcessingIndicator from "@/components/shared/AIProcessingIndicator";
 import { useGenerateCoverLetter } from "@/hooks/useGenerateCoverLetter";
@@ -284,7 +285,9 @@ export default function Page() {
                   <FileText className="w-3.5 h-3.5 text-text-tertiary" />
                   Source Resume <span className="text-xs font-normal text-accent">(optional)</span>
                 </label>
-                <select
+                <DocumentSelect
+                  items={resumes}
+                  placeholder="None"
                   id="resume_uuid"
                   disabled={isPending}
                   {...register("resume_uuid")}
@@ -295,14 +298,7 @@ export default function Page() {
                       submitRef.current?.focus();
                     }
                   }}
-                >
-                  <option value="">None</option>
-                  {resumes.map((r) => (
-                    <option key={r.uuid} value={r.uuid}>
-                      {r.title}
-                    </option>
-                  ))}
-                </select>
+                /> 
               </div>
             )}
 

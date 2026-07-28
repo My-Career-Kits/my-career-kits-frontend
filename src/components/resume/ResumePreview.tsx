@@ -47,6 +47,12 @@ function reflowRawText(rawText: string): string[] {
  * Generated resumes use resolveResumeHeader for the name/contact header,
  * shared with the PDF export so both stay in sync.
  *
+ * List sections (Experience, Education, Projects, Certifications,
+ * Achievements) all use the same bulleted (list-disc) treatment, matching
+ * exportResumeToPdf, so what the user sees here is exactly what they get
+ * in the downloaded PDF — no section looks different between preview and
+ * download.
+ *
  * PDF export does not read from this component — see exportResumeToPdf.
  */
 export default function ResumePreview({ resume, currentUser }: ResumePreviewProps) {
@@ -84,6 +90,12 @@ export default function ResumePreview({ resume, currentUser }: ResumePreviewProp
   const projects = content?.projects ?? [];
   const certifications = content?.certifications ?? [];
   const achievements = content?.achievements ?? [];
+
+  // Shared bullet-list class, reused across Education, Projects,
+  // Certifications, and Achievements so they all match Experience's
+  // dot-bullet style (and, in turn, the PDF's bulletDot treatment).
+  const bulletListClass = "list-disc list-inside space-y-1";
+  const bulletItemClass = "text-sm text-text-secondary leading-relaxed";
 
   return (
     <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px] text-text-primary">
@@ -138,7 +150,7 @@ export default function ResumePreview({ resume, currentUser }: ResumePreviewProp
                   <span className="text-xs text-text-tertiary">{exp.duration}</span>
                 </div>
                 <p className="text-xs text-text-secondary mb-1">{exp.company}</p>
-                <ul className="list-disc list-inside space-y-1">
+                <ul className={bulletListClass}>
                   {(exp.bullet_points ?? []).map((point, j) => (
                     <li key={j} className="text-xs text-text-secondary leading-relaxed">
                       {point}
@@ -157,9 +169,9 @@ export default function ResumePreview({ resume, currentUser }: ResumePreviewProp
           <h2 className="text-xs font-bold uppercase tracking-wider text-text-tertiary mb-1.5">
             Education
           </h2>
-          <ul className="space-y-1">
+          <ul className={bulletListClass}>
             {education.map((edu, i) => (
-              <li key={i} className="text-sm text-text-secondary">
+              <li key={i} className={bulletItemClass}>
                 {edu}
               </li>
             ))}
@@ -173,9 +185,9 @@ export default function ResumePreview({ resume, currentUser }: ResumePreviewProp
           <h2 className="text-xs font-bold uppercase tracking-wider text-text-tertiary mb-1.5">
             Projects
           </h2>
-          <ul className="space-y-1">
+          <ul className={bulletListClass}>
             {projects.map((proj, i) => (
-              <li key={i} className="text-sm text-text-secondary">
+              <li key={i} className={bulletItemClass}>
                 {proj}
               </li>
             ))}
@@ -189,9 +201,9 @@ export default function ResumePreview({ resume, currentUser }: ResumePreviewProp
           <h2 className="text-xs font-bold uppercase tracking-wider text-text-tertiary mb-1.5">
             Certifications
           </h2>
-          <ul className="space-y-1">
+          <ul className={bulletListClass}>
             {certifications.map((cert, i) => (
-              <li key={i} className="text-sm text-text-secondary">
+              <li key={i} className={bulletItemClass}>
                 {cert}
               </li>
             ))}
@@ -205,9 +217,9 @@ export default function ResumePreview({ resume, currentUser }: ResumePreviewProp
           <h2 className="text-xs font-bold uppercase tracking-wider text-text-tertiary mb-1.5">
             Achievements
           </h2>
-          <ul className="space-y-1">
+          <ul className={bulletListClass}>
             {achievements.map((ach, i) => (
-              <li key={i} className="text-sm text-text-secondary">
+              <li key={i} className={bulletItemClass}>
                 {ach}
               </li>
             ))}

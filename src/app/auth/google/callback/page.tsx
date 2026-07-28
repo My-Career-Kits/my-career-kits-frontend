@@ -1,10 +1,9 @@
 "use client";
-
-import { useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 
-export default function GoogleCallbackPage() {
+function CallbackHandler() {
   const searchParams = useSearchParams();
   const hasRun = useRef(false);
 
@@ -20,8 +19,17 @@ export default function GoogleCallbackPage() {
         { source: "google-auth-callback", code, error },
         window.location.origin
       );
-      // Give the opener a brief moment to receive the message before closing
-      window.close();
+      // give the message loop a tick to actually dispatch before the tab closes
+      setTimeout(() => window.close(), 100);
+    } else {
+      // Not opened as a popup (direct nav, opener blocked, refreshed tab, etc.)
+      // Fall back to a full-page redirect so the user isn't stuck on a spinner.
+      const target = error
+        ? `/login?error=${encodeURIComponent(error)}`
+        : code
+        ? `/auth/google/complete?code=${encodeURIComponent(code)}`
+        : "/login?error=missing_code";
+      window.location.replace(target);
     }
   }, [searchParams]);
 
@@ -32,5 +40,19 @@ export default function GoogleCallbackPage() {
         <p className="text-sm text-text-secondary">Completing sign in…</p>
       </div>
     </div>
+  );
+}
+
+export default function GoogleCallbackPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-background">
+          <Loader2 className="w-6 h-6 text-accent animate-spin" />
+        </div>
+      }
+    >
+      <CallbackHandler />
+    </Suspense>
   );
 }

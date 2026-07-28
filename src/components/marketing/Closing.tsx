@@ -8,7 +8,7 @@ export function Closing() {
           Stop guessing what recruiters want.
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-[14.5px] leading-relaxed text-text-secondary">
-          Everything above is one workspace — the same pass that builds the resume
+          Everything above is one workspace the same pass that builds the resume
           also scores it and matches it to a role.
         </p>
         <a href="#toolkit" className="mt-6 inline-block text-[13px] font-semibold text-accent underline-offset-4 hover:underline">

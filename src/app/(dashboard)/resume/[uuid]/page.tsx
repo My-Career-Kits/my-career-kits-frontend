@@ -8,7 +8,6 @@ import { toast } from "sonner";
 import PageTransition from "@/components/shared/PageTransition";
 import ResumePreview from "@/components/resume/ResumePreview";
 import ResumeEditForm from "@/components/resume/ResumeEditForm";
-import ScoreRing from "@/components/shared/ScoreRing";
 import SkeletonCard from "@/components/shared/SkeletonCard";
 import ErrorAlert from "@/components/shared/ErrorAlert";
 import DeleteConfirmModal from "@/components/shared/DeleteConfirmModal";
@@ -220,39 +219,19 @@ export default function ResumeDetailPage() {
               </div>
             </motion.div>
 
-            {resume.analysis && (
-              <motion.div
-                custom={1}
-                initial="hidden"
-                animate="show"
-                variants={sidebarPanel}
-                className="rounded-xl border border-border bg-surface p-5"
-              >
-                <h3 className="text-sm font-semibold text-text-primary mb-4">Latest Analysis</h3>
-                <div className="flex justify-center mb-4">
-                  <ScoreRing score={resume.analysis.score} size={120} strokeWidth={8} />
-                </div>
-                {resume.analysis.improvements.slice(0, 2).map((imp, i) => (
-                  <p key={i} className="text-xs text-text-secondary mb-1">
-                    • {imp}
-                  </p>
-                ))}
-              </motion.div>
-            )}
-
             <motion.div
-              custom={2}
+              custom={1}
               initial="hidden"
               animate="show"
               variants={sidebarPanel}
               className="rounded-xl border border-border bg-surface p-5 space-y-3"
             >
               <button
-                onClick={() => router.push(`/resume/${uuid}/analysis`)}
+                onClick={() => router.push(`/ats-scorer/resume/${uuid}`)}
                 className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-accent text-black text-sm font-semibold hover:bg-accent-dark transition-colors shadow-[0_0_20px_rgba(0,194,255,0.3)]"
               >
                 <BarChart3 className="w-4 h-4" />
-                {resume.analysis ? "Re-analyze" : "Run ATS Analysis"}
+                Get ATS Score
               </button>
 
               <button

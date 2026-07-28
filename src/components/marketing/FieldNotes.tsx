@@ -9,7 +9,7 @@ export function FieldNotes() {
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           title="Specific problems, not testimonial filler."
-          description="The failure modes we see most — broken parsing, generic letters, missed keywords — and what changed once they were fixed."
+          description="The failure modes we see most broken parsing, generic letters, missed keywords and what changed once they were fixed."
         />
         <div className="mt-10 grid grid-cols-1 gap-4 lg:grid-cols-3">
           {FIELD_NOTES.map((note, i) => (

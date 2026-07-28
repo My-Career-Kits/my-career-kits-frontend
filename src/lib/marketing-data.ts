@@ -30,7 +30,7 @@ export const SERVICES: Service[] = [
   {
     index: "01",
     title: "AI Resume Builder",
-    description: "Turn a messy work history into a tightly written, recruiter-ready resume — structured and scored as you write.",
+    description: "Turn a messy work history into a tightly written, recruiter-ready resume structured and scored as you write.",
     route: "/resume",
     metric: "11 min avg. build",
     icon: createElement(FileText, { className: "h-5 w-5 text-accent", strokeWidth: 1.75 }),
@@ -38,7 +38,7 @@ export const SERVICES: Service[] = [
   {
     index: "02",
     title: "Cover Letter Generator",
-    description: "A specific, well-argued letter for a specific role — matched to the posting, not templated boilerplate.",
+    description: "A specific, well-argued letter for a specific role matched to the posting, not templated boilerplate.",
     route: "/cover-letter",
     metric: "6 tone options",
     icon: createElement(Mail, { className: "h-5 w-5 text-accent", strokeWidth: 1.75 }),
@@ -114,7 +114,7 @@ export const FIELD_NOTES = [
 export const FAQS = [
   {
     q: "Is it actually free to start, or is that a trial?",
-    a: "You can build and export a full resume on the free plan — no time limit, no credit card. Paid tiers add unlimited ATS re-scans, cover letter generation, and job search alerts.",
+    a: "You can build and export a full resume on the free plan no time limit, no credit card. Paid tiers add unlimited ATS re-scans, cover letter generation, and job search alerts.",
   },
   {
     q: "What file formats can I export?",

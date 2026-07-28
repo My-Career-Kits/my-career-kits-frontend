@@ -1,6 +1,6 @@
 "use client";
-
 import type { CoverLetter } from "@/types";
+import { formatRawCoverLetterText } from "@/lib/coverLetterTextFormat";
 
 interface CoverLetterPreviewProps {
   coverLetter: CoverLetter;
@@ -21,16 +21,36 @@ interface CoverLetterPreviewProps {
  */
 export default function CoverLetterPreview({ coverLetter }: CoverLetterPreviewProps) {
   if (coverLetter.source === "uploaded") {
+    // Previously rendered raw_text inside a `pre` with whitespace-pre-wrap,
+    // which turned every PDF-wrapped line into its own visible line break.
+    // formatRawCoverLetterText groups wrapped lines back into paragraphs,
+    // only breaking where the source text actually has a blank line.
+    const paragraphs = formatRawCoverLetterText(coverLetter.raw_text ?? "");
     return (
       <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px]">
-        <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-text-secondary">
-          {coverLetter.raw_text}
-        </pre>
+        <div className="space-y-4">
+          {paragraphs.map((paragraph, i) => (
+            <p key={i} className="text-sm leading-relaxed text-text-secondary whitespace-pre-wrap">
+              {paragraph}
+            </p>
+          ))}
+        </div>
       </div>
     );
   }
 
-  const content = coverLetter.content;
+  // Defensive defaults: `content` is a JSONField with default={} on the
+  // backend, so a partially-failed generation can hand us content missing
+  // fields entirely (same failure mode ResumeEditForm's comment describes).
+  // Without this, content.body_paragraphs.map(...) below throws.
+  const content = {
+    greeting: coverLetter.content?.greeting ?? "",
+    opening_paragraph: coverLetter.content?.opening_paragraph ?? "",
+    body_paragraphs: coverLetter.content?.body_paragraphs ?? [],
+    closing_paragraph: coverLetter.content?.closing_paragraph ?? "",
+    sign_off: coverLetter.content?.sign_off ?? "",
+  };
+
   return (
     <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px]">
       <div className="space-y-5">

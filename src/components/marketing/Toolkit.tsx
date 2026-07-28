@@ -47,7 +47,7 @@ export function Toolkit() {
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           title="Four tools. One continuous pass."
-          description="Each works standalone, or together — from a blank page to a submitted application."
+          description="Each works standalone, or together from a blank page to a submitted application."
         />
         <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {SERVICES.map((service) => (

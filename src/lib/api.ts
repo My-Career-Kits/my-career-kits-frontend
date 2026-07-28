@@ -45,28 +45,38 @@ api.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        // Use standard axios to perform the token refresh. This completely isolates 
+        // Use standard axios to perform the token refresh. This completely isolates
         // the refresh request from the instance interceptors, killing infinite loop loops.
         await axios.post(
           `${process.env.NEXT_PUBLIC_API_URL || ""}/api/auth/refresh/`,
           {},
           { withCredentials: true }
         );
-        
+
         processQueue(null);
         return api(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError);
-        
-        // Immediately reset interceptor lockouts to prevent runaway chains
         isRefreshing = false;
         failedQueue = [];
-        
-        // Force an immediate redirect to the login screen if the refresh token completely fails
-        if (typeof window !== "undefined") {
-          window.location.href = "/login";
-        }
-        
+
+        // No forced navigation here. This request could be coming from
+        // anywhere — including a background /me/ check on the public home
+        // page — and a hard `window.location.href` redirect used to fire
+        // unconditionally on any failed refresh, yanking users off pages
+        // that never needed a redirect at all (e.g. "/" with a stale
+        // cookie, which should just render the logged-out marketing view).
+        //
+        // AuthProvider's /me/ query already resolves to `user: null` on
+        // 401, which correctly drives:
+        //   - the home page ("/") to render marketing content instead of
+        //     the dashboard
+        //   - ProtectedRoute to redirect to /login via router.replace,
+        //     but only for routes that actually require auth
+        //
+        // Let the caller's own error handling decide what to do instead
+        // of forcing navigation from this shared interceptor.
+
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;

@@ -23,7 +23,7 @@ function ParserExtractPreview() {
           <div className="h-2 w-[95%] rounded-sm bg-border-bright" />
         </div>
       </div>
-      <p className="mt-4 text-[11.5px] text-text-tertiary">A clean two-column layout — skills sidebar, experience on the right.</p>
+      <p className="mt-4 text-[11.5px] text-text-tertiary">A clean two-column layout skills sidebar, experience on the right.</p>
     </div>
   );
 }
@@ -38,7 +38,7 @@ function ParserExtractRaw() {
         Managed a team of Docker cross-functional projects
       </p>
       <p className="mt-4 text-[11.5px] text-danger">
-        Sidebar and body text interleaved, out of order — the words survive, the structure doesn&apos;t.
+        Sidebar and body text interleaved, out of order the words survive, the structure doesn&apos;t.
       </p>
     </div>
   );
@@ -50,7 +50,7 @@ export function ParsingFailures() {
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           title="A good-looking resume can still fail silently."
-          description="Formatting that reads well to a person can scramble completely when a parser reads it first — with no error, no warning, and no way to know it happened."
+          description="Formatting that reads well to a person can scramble completely when a parser reads it first with no error, no warning, and no way to know it happened."
         />
         <div className="mt-10 grid grid-cols-1 gap-4 lg:grid-cols-2">
           <ParserExtractPreview />

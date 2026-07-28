@@ -148,6 +148,11 @@ function splitIntoParagraphs(rawText: string): string[] {
  * 3. Generated resumes: increased spacing throughout (page margins, section
  *    gaps, bullet spacing, line height) to fix the "congested" look —
  *    tight spacing was the main readability problem, not the layout logic.
+ * 4. Education, Projects, Certifications, and Achievements now render as
+ *    bulleted lists (same dot-bullet treatment as Experience) instead of
+ *    plain indented lines, so every list section reads consistently —
+ *    matching how professional resume templates uniformly bullet all lists,
+ *    not just work history.
  */
 export async function exportResumeToPdf(
   resume: Resume,
@@ -224,9 +229,6 @@ export async function exportResumeToPdf(
     bulletText: {
       flex: 1,
     },
-    listItem: {
-      margin: "0 0 6px", // was "0 0 4px"
-    },
     skillsRow: {
       lineHeight: 1.8, // extra room since skills wrap across lines
     },
@@ -236,6 +238,23 @@ export async function exportResumeToPdf(
   const contactLine = buildContactLine(header);
 
   const isUploaded = resume.source === "uploaded";
+
+  // Shared bullet-dot renderer, used for Experience as well as every other
+  // list section (Education, Projects, Certifications, Achievements) so the
+  // whole document reads with one consistent list style.
+  const renderBulletList = (items: string[], keyPrefix: string) =>
+    createElement(
+      View,
+      null,
+      ...items.map((item, i) =>
+        createElement(
+          View,
+          { key: `${keyPrefix}-${i}`, style: styles.bullet },
+          createElement(Text, { style: styles.bulletDot }, "•"),
+          createElement(Text, { style: styles.bulletText }, item)
+        )
+      )
+    );
 
   if (isUploaded) {
     const parsed = parseRawResumeText(resume.raw_text ?? "");
@@ -298,13 +317,6 @@ export async function exportResumeToPdf(
   const certifications = content?.certifications ?? [];
   const achievements = content?.achievements ?? [];
 
-  const bulletList = (items: string[]) =>
-    createElement(
-      View,
-      null,
-      ...items.map((item, i) => createElement(Text, { key: i, style: styles.listItem }, item))
-    );
-
   const sections: ReturnType<typeof createElement>[] = [];
 
   if (content?.summary) {
@@ -366,7 +378,7 @@ export async function exportResumeToPdf(
         View,
         { key: "education" },
         createElement(Text, { style: styles.sectionTitle }, "Education"),
-        bulletList(education)
+        renderBulletList(education, "education")
       )
     );
   }
@@ -377,7 +389,7 @@ export async function exportResumeToPdf(
         View,
         { key: "projects" },
         createElement(Text, { style: styles.sectionTitle }, "Projects"),
-        bulletList(projects)
+        renderBulletList(projects, "projects")
       )
     );
   }
@@ -388,7 +400,7 @@ export async function exportResumeToPdf(
         View,
         { key: "certifications" },
         createElement(Text, { style: styles.sectionTitle }, "Certifications"),
-        bulletList(certifications)
+        renderBulletList(certifications, "certifications")
       )
     );
   }
@@ -399,7 +411,7 @@ export async function exportResumeToPdf(
         View,
         { key: "achievements" },
         createElement(Text, { style: styles.sectionTitle }, "Achievements"),
-        bulletList(achievements)
+        renderBulletList(achievements, "achievements")
       )
     );
   }

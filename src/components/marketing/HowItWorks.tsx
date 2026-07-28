@@ -58,7 +58,7 @@ export function HowItWorks() {
       <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-2">
         <SectionHeading
           title="Every pass moves the line up."
-          description="A rewritten bullet, a tailored letter, a fixed keyword gap — each compounds into a resume that converts. This is the same curve across resumes built here."
+          description="A rewritten bullet, a tailored letter, a fixed keyword gap each compounds into a resume that converts. This is the same curve across resumes built here."
         />
         <TrajectoryFigure />
       </div>

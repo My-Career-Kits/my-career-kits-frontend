@@ -10,6 +10,7 @@ const TITLES: Record<string, string> = {
   "/cover-letter": "Cover Letters",
   "/cover-letter/generate": "Generate Cover Letter",
   "/cover-letter/upload": "Upload Cover Letter",
+  "/ats-scorer": "ATS Scorer",
   "/jobs": "Job Search",
   "/settings": "Settings",
   "/login": "Sign In",
@@ -19,7 +20,8 @@ const TITLES: Record<string, string> = {
 
 function resolveTitle(pathname: string): string {
   if (TITLES[pathname]) return TITLES[pathname];
-  if (pathname.startsWith("/resume/") && pathname.endsWith("/analysis")) return "Resume Analysis";
+  if (pathname.startsWith("/ats-scorer/resume")) return "Resume ATS Score";
+  if (pathname.startsWith("/ats-scorer/cover-letter")) return "Cover Letter ATS Score";
   if (pathname.startsWith("/resume/")) return "Resume Details";
   if (pathname.startsWith("/cover-letter/") && pathname.endsWith("/analysis")) return "Cover Letter Analysis";
   if (pathname.startsWith("/cover-letter/")) return "Cover Letter Details";
@@ -31,7 +33,7 @@ export default function TitleUpdater() {
   const pathname = usePathname();
 
   useEffect(() => {
-    document.title = `${resolveTitle(pathname)} — MyCareerKits`;
+    document.title = `${resolveTitle(pathname)} | MyCareerKits`;
   }, [pathname]);
 
   return null;

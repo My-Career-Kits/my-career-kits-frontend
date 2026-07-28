@@ -15,7 +15,7 @@ function LiveScorer() {
   return (
     <div className="mt-6 rounded-xl border border-border bg-surface p-5">
       <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-text-tertiary">
-        Try it — paste one of your own bullet points
+        Try it paste one of your own bullet points
       </p>
       <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_140px]">
         <textarea
@@ -55,7 +55,7 @@ function LiveScorer() {
         ))}
       </div>
       <p className="mt-4 text-[11px] text-text-tertiary">
-        A quick heuristic, not the full model — the real scorer also checks against the job posting you&apos;re applying to.
+        A quick heuristic, not the full model the real scorer also checks against the job posting you&apos;re applying to.
       </p>
     </div>
   );

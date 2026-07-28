@@ -113,7 +113,7 @@ export function Hero() {
 
           <p className="mt-6 max-w-lg text-[15.5px] leading-relaxed text-text-secondary">
             MyCareerKits reads your resume the way an applicant tracking system does,
-            marks what&apos;s costing you interviews, and rewrites it — then does the same
+            marks what&apos;s costing you interviews, and rewrites it then does the same
             for your cover letter and your job search.
           </p>
 

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import type { CoverLetter, CoverLetterContent } from "@/types";
+import CoverLetterRawTextEditForm from "./CoverLetterRawTextEditForm";
 
 interface CoverLetterEditFormProps {
   coverLetter: CoverLetter;
@@ -19,8 +20,8 @@ export default function CoverLetterEditForm({
 }: CoverLetterEditFormProps) {
   if (coverLetter.source === "uploaded") {
     return (
-      <UploadedCoverLetterEditForm
-        coverLetter={coverLetter}
+      <CoverLetterRawTextEditForm
+        rawText={coverLetter.raw_text ?? ""}
         onSave={onSaveRawText}
         onCancel={onCancel}
       />
@@ -36,66 +37,30 @@ export default function CoverLetterEditForm({
   );
 }
 
-// ── Uploaded cover letters: plain text editing only ─────────────────────────
-
-function UploadedCoverLetterEditForm({
-  coverLetter,
-  onSave,
-  onCancel,
-}: {
-  coverLetter: CoverLetter;
-  onSave: (rawText: string) => void;
-  onCancel: () => void;
-}) {
-  const [rawText, setRawText] = useState(coverLetter.raw_text ?? "");
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25 }}
-      className="space-y-4"
-    >
-      <p className="text-xs text-text-tertiary">
-        This cover letter was uploaded as a file. You can edit the extracted text directly
-        below — it won&apos;t be converted into a structured layout.
-      </p>
-      <textarea
-        value={rawText}
-        onChange={(e) => setRawText(e.target.value)}
-        rows={20}
-        className="w-full bg-background border border-border rounded-xl px-3 py-2 text-sm text-text-primary focus:border-accent focus:outline-none focus:shadow-[0_0_0_3px_rgba(0,194,255,0.1)] resize-y font-mono"
-      />
-      <div className="flex gap-3 pt-2">
-        <button
-          onClick={() => onSave(rawText)}
-          className="px-5 py-2.5 rounded-lg bg-accent text-black text-sm font-semibold hover:bg-accent-dark transition-colors shadow-[0_0_20px_rgba(0,194,255,0.3)]"
-        >
-          Save Changes
-        </button>
-        <button
-          onClick={onCancel}
-          className="px-5 py-2.5 rounded-lg border border-border text-text-secondary hover:text-text-primary hover:border-border-bright transition-all text-sm"
-        >
-          Cancel
-        </button>
-      </div>
-    </motion.div>
-  );
-}
-
-// ── Generated cover letters: structured form (unchanged behavior) ──────────
+// ── Generated cover letters: structured form ────────────────────────────────
 
 function StructuredCoverLetterEditForm({
   content,
   onSave,
   onCancel,
 }: {
-  content: CoverLetterContent;
+  content: CoverLetterContent | undefined | null;
   onSave: (content: CoverLetterContent) => void;
   onCancel: () => void;
 }) {
-  const [formData, setFormData] = useState<CoverLetterContent>(content);
+  // Defensive defaults: `content` is a JSONField with default={} on the
+  // backend, so a partially-failed generation can hand us content missing
+  // fields entirely (same failure mode ResumeEditForm hit — see its
+  // comment). Without this, content.body_paragraphs.map(...) below throws.
+  const withDefaults = (c: CoverLetterContent | undefined | null): CoverLetterContent => ({
+    greeting: c?.greeting ?? "",
+    opening_paragraph: c?.opening_paragraph ?? "",
+    body_paragraphs: c?.body_paragraphs ?? [""],
+    closing_paragraph: c?.closing_paragraph ?? "",
+    sign_off: c?.sign_off ?? "",
+  });
+
+  const [formData, setFormData] = useState<CoverLetterContent>(withDefaults(content));
 
   const updateField = <K extends keyof CoverLetterContent>(
     field: K,

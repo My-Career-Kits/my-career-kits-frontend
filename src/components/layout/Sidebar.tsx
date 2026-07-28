@@ -13,15 +13,16 @@ import {
   Menu,
   X,
   LogOut,
-  Sparkles,
+  BarChart3,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 const navItems = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "Resumes", href: "/resume", icon: FileText },
-  { label: "Cover Letters", href: "/cover-letter", icon: Mail },
+  { label: "ATS Scorer", href: "/ats-scorer", icon: BarChart3 },
   { label: "Job Search", href: "/jobs", icon: Briefcase },
+  { label: "Cover Letters", href: "/cover-letter", icon: Mail },
   { label: "Settings", href: "/settings", icon: Settings },
 ];
 
