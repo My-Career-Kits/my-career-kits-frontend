@@ -14,7 +14,7 @@ interface UpdateCoverLetterData {
 }
 
 async function updateCoverLetter(uuid: string, data: UpdateCoverLetterData): Promise<CoverLetter> {
-  const response = await api.put(`/api/coverletter/${uuid}/`, data);
+  const response = await api.patch(`/api/coverletter/${uuid}/`, data);
   return response.data;
 }
 

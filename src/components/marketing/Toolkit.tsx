@@ -1,4 +1,5 @@
 "use client";
+
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
@@ -20,20 +21,29 @@ function ToolCard({ service }: { service: Service }) {
       className="group flex h-full flex-col justify-between rounded-xl border border-border bg-surface p-5 text-left transition-all hover:border-accent/50 hover:shadow-[0_0_30px_rgba(0,194,255,0.08)]"
     >
       <div>
-        <div className="flex items-center justify-between">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-accent/20 bg-accent/10 transition-colors group-hover:bg-accent/20">
-            {service.icon}
-          </div>
-          <span className="text-[11px] text-text-tertiary">{service.index}</span>
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-accent/20 bg-accent/10 transition-colors group-hover:bg-accent/20">
+          {service.icon}
         </div>
-        <h3 className="mt-4 text-[16px] font-semibold text-text-primary">{service.title}</h3>
-        <p className="mt-1.5 text-[13px] leading-relaxed text-text-secondary">{service.description}</p>
+
+        <h3 className="mt-4 text-[16px] font-semibold text-text-primary">
+          {service.title}
+        </h3>
+
+        <p className="mt-1.5 text-[13px] leading-relaxed text-text-secondary">
+          {service.description}
+        </p>
       </div>
 
-      <div className="mt-6 flex items-center justify-between border-t border-border pt-3.5">
-        <span className="text-[11.5px] text-text-tertiary">{service.metric}</span>
+      <div className="mt-6 flex justify-end border-t border-border pt-3.5">
         <span className="flex items-center gap-1 text-[12.5px] font-semibold text-accent">
-          {isLoading ? <Shimmer className="h-4 w-12 rounded" /> : isAuthenticated ? "Open" : "Try free"}
+          {isLoading ? (
+            <Shimmer className="h-4 w-12 rounded" />
+          ) : isAuthenticated ? (
+            "Open"
+          ) : (
+            "Try free"
+          )}
+
           <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
         </span>
       </div>
@@ -49,9 +59,10 @@ export function Toolkit() {
           title="Four tools. One continuous pass."
           description="Each works standalone, or together from a blank page to a submitted application."
         />
+
         <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {SERVICES.map((service) => (
-            <ToolCard key={service.index} service={service} />
+            <ToolCard key={service.route} service={service} />
           ))}
         </div>
       </div>

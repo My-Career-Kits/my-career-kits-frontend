@@ -47,8 +47,6 @@ export default function Sidebar() {
     };
   }, [mobileOpen]);
 
-  // Escape closes whichever overlay is open — neither the mobile drawer nor
-  // the logout modal previously had a keyboard dismiss path.
   useEffect(() => {
     if (!mobileOpen && !showLogoutModal) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -95,11 +93,8 @@ export default function Sidebar() {
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
-        {/* Logo — was text-lg, the only place this wordmark rendered larger
-            than every other instance of it in the app (Navbar, Footer both
-            use text-sm). Matched now. */}
-       <div className="h-16 flex items-center px-6 border-b border-border flex-shrink-0">
-            <Link href="/dashboard" className="flex items-center gap-2.5">
+        <div className="h-16 flex items-center px-6 border-b border-border flex-shrink-0">
+            <Link href="/" className="flex items-center gap-2.5">
                 <Image src="/logo.png" alt="MyCareerKits" width={32} height={32} className="rounded-full" />
                 <span className="text-sm font-bold tracking-tight text-text-primary">
                 MyCareerKits
@@ -107,9 +102,6 @@ export default function Sidebar() {
             </Link>
         </div>
 
-        {/* Nav — active state is now a spring-animated shared-element pill
-            (layoutId) that slides between items on navigation, instead of
-            an instant class swap. */}
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
           {navItems.map((item) => {
             const active = isActive(item.href);
@@ -126,7 +118,7 @@ export default function Sidebar() {
                 {active && (
                   <motion.div
                     layoutId="sidebar-active-pill"
-                    className="absolute inset-0 rounded-lg bg-accent/10 border-l-2 border-accent"
+                    className="absolute inset-0 rounded-lg bg-[var(--accent-bg)] border-l-2 border-accent"
                     transition={{ type: "spring", stiffness: 380, damping: 32 }}
                   />
                 )}
@@ -137,11 +129,6 @@ export default function Sidebar() {
           })}
         </nav>
 
-        {/* Logout */}
-        {/* Divider now matches DashboardFooter's accent glow line instead
-            of a plain solid border — these are the two "closing" edges of
-            the app shell (sidebar bottom, page bottom) and should read as
-            the same visual language. */}
         <div className="relative p-3 flex-shrink-0">
           <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-accent/25 to-transparent" />
           <button
@@ -174,7 +161,7 @@ export default function Sidebar() {
               className="fixed z-50 inset-0 flex items-center justify-center pointer-events-none px-4"
             >
               <div className="bg-surface border border-border rounded-xl shadow-2xl w-full max-w-sm p-6 pointer-events-auto">
-                <div className="w-12 h-12 rounded-full bg-danger/10 border border-danger/20 flex items-center justify-center mx-auto mb-4">
+                <div className="w-12 h-12 rounded-full bg-[var(--danger-bg)] border border-[var(--danger-border)] flex items-center justify-center mx-auto mb-4">
                   <LogOut className="w-5 h-5 text-danger" />
                 </div>
 
@@ -197,7 +184,7 @@ export default function Sidebar() {
                       setShowLogoutModal(false);
                       logout();
                     }}
-                    className="flex-1 px-4 py-2.5 rounded-lg bg-danger/10 border border-danger/20 text-sm font-medium text-danger hover:bg-danger/20 transition-all"
+                    className="flex-1 px-4 py-2.5 rounded-lg bg-[var(--danger-bg)] border border-[var(--danger-border)] text-sm font-medium text-danger hover:bg-[var(--danger-border)] transition-all"
                   >
                     Yes, sign out
                   </button>

@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="light">
+    <html lang="en" suppressHydrationWarning>
       <body className={`${outfit.variable} font-sans`}>
         <TitleUpdater />
         <ClientProviders>

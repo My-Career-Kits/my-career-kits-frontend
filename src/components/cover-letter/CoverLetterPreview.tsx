@@ -1,36 +1,36 @@
 "use client";
+
 import type { CoverLetter } from "@/types";
-import { formatRawCoverLetterText } from "@/lib/coverLetterTextFormat";
 
 interface CoverLetterPreviewProps {
   coverLetter: CoverLetter;
 }
 
-/**
- * On-screen viewer only. Uses the app's theme tokens so it sits correctly
- * in both light and dark mode — a white card was previously hardcoded here,
- * which looked like a foreign object dropped into a dark dashboard.
- *
- * PDF export no longer reads from this component at all — see
- * CoverLetterPrintDocument, which is a dedicated, always-light template
- * built specifically for print output.
- *
- * The title and "uploaded file" explanation are no longer shown here —
- * the title now lives in the parent detail page's card header instead,
- * so it isn't duplicated on screen.
- */
-export default function CoverLetterPreview({ coverLetter }: CoverLetterPreviewProps) {
+export default function CoverLetterPreview({
+  coverLetter,
+}: CoverLetterPreviewProps) {
   if (coverLetter.source === "uploaded") {
-    // Previously rendered raw_text inside a `pre` with whitespace-pre-wrap,
-    // which turned every PDF-wrapped line into its own visible line break.
-    // formatRawCoverLetterText groups wrapped lines back into paragraphs,
-    // only breaking where the source text actually has a blank line.
-    const paragraphs = formatRawCoverLetterText(coverLetter.raw_text ?? "");
+    const paragraphs = coverLetter.paragraphs ?? [];
+
+    if (paragraphs.length === 0) {
+      return (
+        <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px] flex items-center justify-center">
+          <p className="text-sm text-text-secondary">No preview available.</p>
+        </div>
+      );
+    }
+
     return (
       <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px]">
-        <div className="space-y-4">
+        <div className="mb-6 rounded-lg bg-amber-500/10 border border-amber-500/20 px-4 py-3">
+          <p className="text-xs text-amber-400">
+            This is an extracted preview. Formatting may differ from your original file.
+          </p>
+        </div>
+
+        <div className="space-y-6">
           {paragraphs.map((paragraph, i) => (
-            <p key={i} className="text-sm leading-relaxed text-text-secondary whitespace-pre-wrap">
+            <p key={`uploaded-para-${i}`} className="text-sm leading-7 text-text-secondary">
               {paragraph}
             </p>
           ))}
@@ -39,10 +39,6 @@ export default function CoverLetterPreview({ coverLetter }: CoverLetterPreviewPr
     );
   }
 
-  // Defensive defaults: `content` is a JSONField with default={} on the
-  // backend, so a partially-failed generation can hand us content missing
-  // fields entirely (same failure mode ResumeEditForm's comment describes).
-  // Without this, content.body_paragraphs.map(...) below throws.
   const content = {
     greeting: coverLetter.content?.greeting ?? "",
     opening_paragraph: coverLetter.content?.opening_paragraph ?? "",
@@ -53,16 +49,14 @@ export default function CoverLetterPreview({ coverLetter }: CoverLetterPreviewPr
 
   return (
     <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px]">
-      <div className="space-y-5">
+      <div className="space-y-6">
         <p className="text-sm text-text-secondary">{content.greeting}</p>
         <p className="text-sm leading-relaxed text-text-secondary">{content.opening_paragraph}</p>
-        {content.body_paragraphs.map((paragraph, i) => (
-          <p key={i} className="text-sm leading-relaxed text-text-secondary">
-            {paragraph}
-          </p>
+        {content.body_paragraphs.map((p, i) => (
+          <p key={`ai-body-${i}`} className="text-sm leading-relaxed text-text-secondary">{p}</p>
         ))}
         <p className="text-sm leading-relaxed text-text-secondary">{content.closing_paragraph}</p>
-        <div className="pt-4">
+        <div className="pt-2">
           <p className="text-sm text-text-secondary">{content.sign_off}</p>
         </div>
       </div>

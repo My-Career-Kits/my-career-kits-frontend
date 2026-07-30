@@ -3,13 +3,6 @@
 @tailwind utilities;
 @layer base {
   html {
-    /* Scales every rem-based text size across the whole app (text-sm,
-       text-base, headings, and the clamp()-based hero/section headings on
-       marketing pages) down by ~6% in one place — 16px root becomes 15px,
-       so text-base (1rem) renders at 15px instead of 16px, text-sm (0.875rem)
-       at ~13px instead of 14px, and so on proportionally. This is the single
-       lever for "everything feels a bit big" instead of editing every
-       text-* class across every component. */
     font-size: 93.75%;
   }
   :root {
@@ -27,6 +20,21 @@
     --text-primary: #F5F8FF;
     --text-secondary: #AEBBD4;
     --text-tertiary: #7887A6;
+
+    /* Semantic tint tokens — used instead of Tailwind's color/10, color/20
+       opacity modifiers. Those compute off whatever --accent/--success/etc.
+       currently is, and the light-mode hex for those is a *dark* shade
+       chosen for text contrast, not for tinting — at 10-20% opacity it
+       nearly disappears against a light surface. These are tuned
+       independently per theme instead. */
+    --accent-bg: rgba(0, 194, 255, 0.10);
+    --accent-border: rgba(0, 194, 255, 0.20);
+    --success-bg: rgba(16, 185, 129, 0.10);
+    --success-border: rgba(16, 185, 129, 0.20);
+    --warning-bg: rgba(245, 158, 11, 0.10);
+    --warning-border: rgba(245, 158, 11, 0.20);
+    --danger-bg: rgba(239, 68, 68, 0.10);
+    --danger-border: rgba(239, 68, 68, 0.20);
   }
 html.light {
     --background: #D6DAE3;
@@ -43,15 +51,23 @@ html.light {
     --text-primary: #070C15;
     --text-secondary: #29323F;
     --text-tertiary: #4C5868;
+
+    /* Light-mode tints: fill stays subtle, border pushed stronger (0.30-0.35
+       vs 0.20) since a light-on-light fill alone won't read as a distinct
+       shape — the border carries the definition here. */
+    --accent-bg: rgba(0, 96, 137, 0.08);
+    --accent-border: rgba(0, 96, 137, 0.30);
+    --success-bg: rgba(2, 89, 60, 0.08);
+    --success-border: rgba(2, 89, 60, 0.30);
+    --warning-bg: rgba(122, 72, 8, 0.08);
+    --warning-border: rgba(122, 72, 8, 0.30);
+    --danger-bg: rgba(142, 23, 23, 0.08);
+    --danger-border: rgba(142, 23, 23, 0.35);
 }
-  
+
   body {
     background-color: var(--background);
     color: var(--text-primary);
-    /* Was a hardcoded 16px, independent of the html font-size above — that
-       would've left body text un-scaled while everything sized with
-       Tailwind's rem utilities shrank around it. Using 1rem instead makes
-       it track the root automatically. */
     font-size: 1rem;
     line-height: 1.6;
   }
@@ -59,16 +75,34 @@ html.light {
     background-color: rgba(0, 194, 255, 0.2);
     color: var(--text-primary);
   }
-  /* ──────────────────────────────────────────────────────────────────────────
-     Universal Browser Autofill Theme Harmonizer
-     ──────────────────────────────────────────────────────────────────────────
-     The long transition-delay trick below (in addition to the box-shadow
-     inset trick) prevents Chrome from briefly flashing its own default
-     white/black autofill background before our override applies. Without
-     it, fields autofilled via Chrome's native address/contact suggestions
-     (e.g. an input with autoComplete="address-level2") can render with a
-     solid white background for a frame (or longer) instead of matching the
-     app's theme. */
+
+  /* Custom scrollbar — tied to theme variables instead of the browser's
+     native light-gray default, which stayed the same regardless of
+     light/dark mode and looked visually disconnected from the app shell. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) var(--surface);
+  }
+
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: var(--surface);
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--border);
+    border-radius: 8px;
+    border: 2px solid var(--surface);
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: var(--border-bright);
+  }
+
   @keyframes onAutofillStart { from {} to {} }
   input:-webkit-autofill,
   textarea:-webkit-autofill,

@@ -2,11 +2,9 @@
 import { CheckCircle2, XCircle, AlertTriangle, Target } from "lucide-react";
 import ScoreRing from "@/components/shared/ScoreRing";
 import type { AtsScore } from "@/types";
-
 interface AtsScorePanelProps {
   score: AtsScore;
 }
-
 export default function AtsScorePanel({ score }: AtsScorePanelProps) {
   return (
     <div className="space-y-6">
@@ -17,7 +15,6 @@ export default function AtsScorePanel({ score }: AtsScorePanelProps) {
           {score.company_name && <p className="text-xs text-text-tertiary">{score.company_name}</p>}
         </div>
       </div>
-
       {score.strengths?.length > 0 && (
         <div>
           <h4 className="flex items-center gap-2 text-sm font-semibold text-text-primary mb-2">
@@ -30,7 +27,6 @@ export default function AtsScorePanel({ score }: AtsScorePanelProps) {
           </ul>
         </div>
       )}
-
       {score.improvements?.length > 0 && (
         <div>
           <h4 className="flex items-center gap-2 text-sm font-semibold text-text-primary mb-2">
@@ -43,7 +39,6 @@ export default function AtsScorePanel({ score }: AtsScorePanelProps) {
           </ul>
         </div>
       )}
-
       {score.formatting_issues?.length > 0 && (
         <div>
           <h4 className="flex items-center gap-2 text-sm font-semibold text-text-primary mb-2">
@@ -56,7 +51,6 @@ export default function AtsScorePanel({ score }: AtsScorePanelProps) {
           </ul>
         </div>
       )}
-
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {score.matched_keywords?.length > 0 && (
           <div>
@@ -67,7 +61,8 @@ export default function AtsScorePanel({ score }: AtsScorePanelProps) {
               {score.matched_keywords.map((kw, i) => (
                 <span
                   key={i}
-                  className="px-2 py-1 rounded-full text-xs bg-success/10 text-success border border-success/20"
+                  className="px-2 py-1 rounded-full text-xs text-success border"
+                  style={{ backgroundColor: "var(--success-bg)", borderColor: "var(--success-border)" }}
                 >
                   {kw}
                 </span>
@@ -84,7 +79,8 @@ export default function AtsScorePanel({ score }: AtsScorePanelProps) {
               {score.missing_keywords.map((kw, i) => (
                 <span
                   key={i}
-                  className="px-2 py-1 rounded-full text-xs bg-danger/10 text-danger border border-danger/20 flex items-center gap-1"
+                  className="px-2 py-1 rounded-full text-xs text-danger border flex items-center gap-1"
+                  style={{ backgroundColor: "var(--danger-bg)", borderColor: "var(--danger-border)" }}
                 >
                   <XCircle className="w-3 h-3" /> {kw}
                 </span>
@@ -93,7 +89,6 @@ export default function AtsScorePanel({ score }: AtsScorePanelProps) {
           </div>
         )}
       </div>
-
       <p className="text-xs text-text-tertiary pt-2 border-t border-border">
         Scanned {new Date(score.created_at).toLocaleDateString()}
       </p>

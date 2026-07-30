@@ -1,6 +1,7 @@
 "use client";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, RotateCcw } from "lucide-react";
 import PageTransition from "@/components/shared/PageTransition";
 import SkeletonCard from "@/components/shared/SkeletonCard";
 import ErrorAlert from "@/components/shared/ErrorAlert";
@@ -18,7 +19,11 @@ export default function CoverLetterAtsScanDetailPage() {
     <PageTransition>
       <div className="max-w-3xl mx-auto">
         <button
-          onClick={() => router.push("/ats-scorer/cover-letter")}
+          onClick={() =>
+            router.push(
+              score?.cover_letter_uuid ? `/ats-scorer/cover-letter/${score.cover_letter_uuid}` : "/ats-scorer/cover-letter"
+            )
+          }
           className="flex items-center gap-1.5 text-sm text-text-tertiary hover:text-text-primary transition-colors mb-4"
         >
           <ArrowLeft className="w-4 h-4" /> Back to scan history
@@ -35,6 +40,15 @@ export default function CoverLetterAtsScanDetailPage() {
               </p>
             )}
             <AtsScorePanel score={score} />
+
+            {score.cover_letter_uuid && (
+              <Link
+                href={`/ats-scorer/cover-letter/new?coverLetter=${score.cover_letter_uuid}`}
+                className="mt-6 flex items-center justify-center gap-1.5 text-sm font-medium text-accent hover:underline"
+              >
+                <RotateCcw className="w-3.5 h-3.5" /> Scan this cover letter again
+              </Link>
+            )}
           </div>
         )}
       </div>

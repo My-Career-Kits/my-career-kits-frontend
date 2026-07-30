@@ -5,20 +5,34 @@ import StatsCard from "@/components/dashboard/StatsCard";
 import RecentActivity from "@/components/dashboard/RecentActivity";
 import { useResumeList } from "@/hooks/useResumeList";
 import { useCoverLetterList } from "@/hooks/useCoverLetterList";
+import { useResumeAtsScoreList } from "@/hooks/useAtsScoreResume";
+import { useCoverLetterAtsScoreList } from "@/hooks/useAtsScoreCoverLetter";
+
+// Averaging over the most recent 50 ATS scores fetched client-side.
+// Swap for a backend "avg_score" field/endpoint if one becomes available —
+// more accurate and cheaper than pulling up to 50 records just to average them.
+const AVG_SAMPLE_SIZE = 50;
+
+function average(scores: number[]) {
+  if (scores.length === 0) return null;
+  return Math.round(scores.reduce((sum, s) => sum + s, 0) / scores.length);
+}
 
 export default function DashboardHome() {
   const { data: resumes } = useResumeList();
   const { data: coverLetters } = useCoverLetterList();
 
-  const scoredResumes = resumes?.filter((r) => r.score !== null && r.score > 0) ?? [];
-  const avgResumeScore = scoredResumes.length
-    ? Math.round(scoredResumes.reduce((sum, r) => sum + (r.score ?? 0), 0) / scoredResumes.length)
-    : null;
+  const { data: resumeScoreData } = useResumeAtsScoreList(1, AVG_SAMPLE_SIZE);
+  const { data: clScoreData } = useCoverLetterAtsScoreList(1, AVG_SAMPLE_SIZE);
 
-  const scoredCLs = coverLetters?.filter((cl) => cl.score !== null && cl.score > 0) ?? [];
-  const avgCLScore = scoredCLs.length
-    ? Math.round(scoredCLs.reduce((sum, cl) => sum + (cl.score ?? 0), 0) / scoredCLs.length)
-    : null;
+  const resumeScores = resumeScoreData?.results ?? [];
+  const clScores = clScoreData?.results ?? [];
+
+  const avgResumeScore = average(resumeScores.map((s) => s.score));
+  const avgCLScore = average(clScores.map((s) => s.score));
+
+  const totalResumeScans = resumeScoreData?.pagination.total_results ?? 0;
+  const totalCLScans = clScoreData?.pagination.total_results ?? 0;
 
   return (
     <div className="space-y-8 max-w-6xl">
@@ -35,25 +49,15 @@ export default function DashboardHome() {
           icon={BarChart2}
           title="Avg Resume ATS"
           value={avgResumeScore !== null ? `${avgResumeScore}/100` : "—"}
-          trend={
-            scoredResumes.length
-              ? `${scoredResumes.length}/${resumes?.length ?? 0} analysed`
-              : "No analyses yet"
-          }
-          trendUp={scoredResumes.length > 0}
+          trend={totalResumeScans ? `${totalResumeScans} scan${totalResumeScans !== 1 ? "s" : ""}` : "No analyses yet"}
+          trendUp={totalResumeScans > 0}
         />
         <StatsCard
           icon={TrendingUp}
           title="Avg Cover Letter ATS"
           value={avgCLScore !== null ? `${avgCLScore}/100` : "—"}
-          trend={
-            scoredCLs.length
-              ? `${scoredCLs.length}/${coverLetters?.length ?? 0} analysed`
-              : coverLetters?.length
-              ? "No analyses yet"
-              : undefined
-          }
-          trendUp={scoredCLs.length > 0}
+          trend={totalCLScans ? `${totalCLScans} scan${totalCLScans !== 1 ? "s" : ""}` : "No analyses yet"}
+          trendUp={totalCLScans > 0}
         />
       </div>
 

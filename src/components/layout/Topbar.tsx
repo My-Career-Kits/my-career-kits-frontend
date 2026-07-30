@@ -13,16 +13,12 @@ export default function Topbar() {
       <div className="flex items-center gap-3 flex-shrink-0">
         <ThemeToggle />
         <div className="w-px h-6 bg-border" />
-        {/* Previously a static display block — this info sits in an
-            interactive header with zero action on click, while the same
-            data (as "Settings") is a real nav target in Sidebar. Making it
-            a link closes that gap. */}
         <motion.div whileTap={{ scale: 0.97 }}>
           <Link
             href="/settings"
             className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 -mx-2 -my-1.5 transition-colors hover:bg-white/[0.04]"
           >
-            <div className="w-8 h-8 rounded-full bg-accent/10 border border-accent/20 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-full bg-[var(--accent-bg)] border border-[var(--accent-border)] flex items-center justify-center">
               <User className="w-4 h-4 text-accent" />
             </div>
             <div className="hidden sm:block">

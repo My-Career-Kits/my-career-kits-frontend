@@ -5,11 +5,14 @@ export interface User {
   username: string | null;
   bio: string | null;
 }
+
 export interface UserSettings {
   email_notif: boolean;
   job_alerts: boolean;
 }
+
 export type ResumeSource = "generated" | "uploaded";
+
 export interface ResumeListItem {
   uuid: string;
   title: string;
@@ -18,6 +21,7 @@ export interface ResumeListItem {
   created_at: string;
   updated_at: string;
 }
+
 export interface ResumeContent {
   personal_info: {
     name: string;
@@ -38,6 +42,7 @@ export interface ResumeContent {
   certifications: string[];
   achievements: string[];
 }
+
 export interface Resume {
   uuid: string;
   title: string;
@@ -47,7 +52,9 @@ export interface Resume {
   created_at: string;
   updated_at: string;
 }
+
 export type CoverLetterSource = "generated" | "uploaded";
+
 export interface CoverLetterListItem {
   uuid: string;
   title: string;
@@ -58,6 +65,7 @@ export interface CoverLetterListItem {
   created_at: string;
   updated_at: string;
 }
+
 export interface CoverLetterContent {
   greeting: string;
   opening_paragraph: string;
@@ -65,6 +73,7 @@ export interface CoverLetterContent {
   closing_paragraph: string;
   sign_off: string;
 }
+
 export interface CoverLetter {
   uuid: string;
   title: string;
@@ -72,11 +81,13 @@ export interface CoverLetter {
   job_title: string;
   content: CoverLetterContent;
   raw_text: string | null;
+  paragraphs?: string[];
   source: CoverLetterSource;
   resume: number | null;
   created_at: string;
   updated_at: string;
 }
+
 export interface Job {
   job_id: number;
   title: string;
@@ -90,6 +101,7 @@ export interface Job {
   apply_url: string;
   posted_date: string;
 }
+
 export interface Pagination {
   total_results: number;
   total_pages: number;
@@ -97,13 +109,20 @@ export interface Pagination {
   has_next: boolean;
   has_previous: boolean;
 }
+
 export interface JobSearchResult {
   pagination: Pagination;
   keywords: string;
   location: string;
   results: Job[];
 }
-export type ExperienceLevel = "Student" | "Fresher" | "Junior" | "Mid Level" | "Senior";
+
+export type ExperienceLevel =
+  | "Student"
+  | "Fresher"
+  | "Junior"
+  | "Mid Level"
+  | "Senior";
 
 export interface ResumeExperienceInput {
   job_title: string;
@@ -149,6 +168,7 @@ export interface ResumeGenerateInput {
   certifications?: ResumeCertificationInput[];
   achievements?: ResumeAchievementInput[];
 }
+
 export interface CoverLetterGenerateInput {
   job_title: string;
   company_name: string;
@@ -159,37 +179,34 @@ export interface CoverLetterGenerateInput {
 }
 
 // ── ATS Scorer ──────────────────────────────────────────────────────────
-// Every score is tied to a specific job description. History is kept per
-// document, and lists span ALL of a user's resumes/cover-letters combined
-// (not scoped to one document) — that's why each item carries the parent
-// document's uuid/title inline instead of relying on a separate fetch.
 
 export interface AtsScore {
   id: string;
-  // Present on resume scans only
+
+  // Resume scan fields
   resume_uuid?: string;
   resume_title?: string;
-  // Present on cover-letter scans only
+
+  // Cover letter scan fields
   cover_letter_uuid?: string;
   cover_letter_title?: string;
 
   job_title: string;
   company_name: string | null;
   job_description: string;
-  saved_job_uuid: string | null; // reserved for later "pick a saved job" — always null for now
+  saved_job_uuid: string | null;
+
   score: number;
   matched_keywords: string[];
   missing_keywords: string[];
   strengths: string[];
   improvements: string[];
   formatting_issues: string[];
+
   created_at: string;
 }
 
-// Lightweight version used in the paginated cross-document history list —
-// same identity fields as AtsScore, but without the heavy job_description /
-// keyword / improvement payload (those are only fetched on the detail page).
-export type AtsScoreListItem = Pick
+export type AtsScoreListItem = Pick<
   AtsScore,
   | "id"
   | "resume_uuid"
@@ -218,9 +235,18 @@ export type FooterConfig = {
     flag: string;
   }[];
   nav: {
-    platform: { label: string; href: string }[];
-    company: { label: string; href: string }[];
-    legal: { label: string; href: string }[];
+    platform: {
+      label: string;
+      href: string;
+    }[];
+    company: {
+      label: string;
+      href: string;
+    }[];
+    legal: {
+      label: string;
+      href: string;
+    }[];
   };
   legal: {
     companyNumber: string;

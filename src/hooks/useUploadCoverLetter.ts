@@ -11,7 +11,7 @@ interface UploadCoverLetterData {
 
 async function uploadCoverLetter(data: UploadCoverLetterData): Promise<CoverLetter> {
   const formData = new FormData();
-  formData.append("coverletter", data.file); 
+  formData.append("cover_letter", data.file); 
   const response = await api.post("/api/coverletter/upload/", formData);
   return response.data;
 }

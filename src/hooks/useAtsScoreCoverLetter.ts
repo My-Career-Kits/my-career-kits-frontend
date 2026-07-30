@@ -5,15 +5,21 @@ import api, { parseBackendError } from "@/lib/api";
 import type { AtsScore, AtsScoreListResult } from "@/types";
 import { queryClient } from "@/lib/queryClient";
 
-async function fetchCoverLetterAtsScoreList(page: number, pageSize: number): Promise<AtsScoreListResult> {
-  const response = await api.get(`/api/coverletter/ats-score/`, { params: { page, page_size: pageSize } });
+async function fetchCoverLetterAtsScoreList(
+  page: number,
+  pageSize: number,
+  coverLetterUuid?: string
+): Promise<AtsScoreListResult> {
+  const response = await api.get(`/api/coverletter/ats-score/`, {
+    params: { page, page_size: pageSize, ...(coverLetterUuid ? { coverletter: coverLetterUuid } : {}) },
+  });
   return response.data;
 }
 
-export function useCoverLetterAtsScoreList(page: number = 1, pageSize: number = 10) {
+export function useCoverLetterAtsScoreList(page: number = 1, pageSize: number = 10, coverLetterUuid?: string) {
   return useQuery<AtsScoreListResult>({
-    queryKey: ["coverLetter-ats-scores", page, pageSize],
-    queryFn: () => fetchCoverLetterAtsScoreList(page, pageSize),
+    queryKey: ["coverLetter-ats-scores", page, pageSize, coverLetterUuid ?? "all"],
+    queryFn: () => fetchCoverLetterAtsScoreList(page, pageSize, coverLetterUuid),
     staleTime: 0,
   });
 }
@@ -38,7 +44,10 @@ interface CreateCoverLetterAtsScorePayload {
   job_description: string;
 }
 
-async function createCoverLetterAtsScore({ coverLetterUuid, ...data }: CreateCoverLetterAtsScorePayload): Promise<AtsScore> {
+async function createCoverLetterAtsScore({
+  coverLetterUuid,
+  ...data
+}: CreateCoverLetterAtsScorePayload): Promise<AtsScore> {
   const response = await api.post(`/api/coverletter/ats-score/${coverLetterUuid}/`, data);
   return response.data;
 }

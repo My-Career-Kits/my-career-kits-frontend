@@ -13,14 +13,14 @@ export default function StatsCard({ title, value, icon: Icon, trend, trendUp }: 
   return (
     <div className="rounded-xl border border-border bg-surface p-5 hover:border-border-bright transition-all duration-200">
       <div className="flex items-start justify-between mb-4">
-        <div className="w-10 h-10 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center">
+        <div className="w-10 h-10 rounded-lg bg-[var(--accent-bg)] border border-[var(--accent-border)] flex items-center justify-center">
           <Icon className="w-5 h-5 text-accent" />
         </div>
         {trend && (
           <span
             className={`text-xs font-medium px-2 py-0.5 rounded-full ${
               trendUp
-                ? "bg-success/10 text-success"
+                ? "bg-[var(--success-bg)] text-success"
                 : "bg-text-tertiary/10 text-text-tertiary"
             }`}
           >

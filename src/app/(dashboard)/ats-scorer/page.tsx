@@ -1,17 +1,34 @@
 "use client";
 import Link from "next/link";
-import { FileText, Mail, ArrowRight } from "lucide-react";
+import { FileText, Mail, Building2, Calendar, ChevronRight } from "lucide-react";
 import PageTransition from "@/components/shared/PageTransition";
 import ScoreRing from "@/components/shared/ScoreRing";
+import StatsCard from "@/components/dashboard/StatsCard";
 import { useResumeAtsScoreList } from "@/hooks/useAtsScoreResume";
 import { useCoverLetterAtsScoreList } from "@/hooks/useAtsScoreCoverLetter";
 
-export default function AtsScorerPage() {
-  const { data: resumeData, isLoading: resumeLoading } = useResumeAtsScoreList(1, 1);
-  const { data: coverLetterData, isLoading: coverLetterLoading } = useCoverLetterAtsScoreList(1, 1);
+const AVG_SAMPLE_SIZE = 50;
 
-  const resumeLatest = resumeData?.results?.[0];
-  const coverLetterLatest = coverLetterData?.results?.[0];
+function average(scores: number[]) {
+  if (scores.length === 0) return null;
+  return Math.round(scores.reduce((sum, s) => sum + s, 0) / scores.length);
+}
+
+export default function AtsScorerPage() {
+  const { data: resumeData, isLoading: resumeLoading } = useResumeAtsScoreList(1, AVG_SAMPLE_SIZE);
+  const { data: coverLetterData, isLoading: coverLetterLoading } = useCoverLetterAtsScoreList(1, AVG_SAMPLE_SIZE);
+
+  const resumeScores = resumeData?.results ?? [];
+  const coverLetterScores = coverLetterData?.results ?? [];
+
+  const resumeAvg = average(resumeScores.map((s) => s.score));
+  const coverLetterAvg = average(coverLetterScores.map((s) => s.score));
+
+  const totalResumeScans = resumeData?.pagination.total_results ?? 0;
+  const totalCLScans = coverLetterData?.pagination.total_results ?? 0;
+
+  const resumeLatest = resumeScores[0];
+  const coverLetterLatest = coverLetterScores[0];
 
   return (
     <PageTransition>
@@ -24,70 +41,86 @@ export default function AtsScorerPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Link
-            href="/ats-scorer/resume"
-            className="rounded-xl border border-border bg-surface p-6 hover:border-border-bright transition-all group"
-          >
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <div className="w-10 h-10 rounded-full bg-accent/10 border border-accent/20 flex items-center justify-center">
-                  <FileText className="w-5 h-5 text-accent" />
-                </div>
-                <h2 className="text-base font-semibold text-text-primary">Resume</h2>
-              </div>
-              <ArrowRight className="w-4 h-4 text-text-tertiary group-hover:text-accent transition-colors" />
-            </div>
-
-            {resumeLoading ? (
-              <div className="h-16 bg-white/[0.04] rounded-lg animate-pulse" />
-            ) : resumeData && resumeData.pagination.total_results > 0 && resumeLatest ? (
-              <div className="flex items-center gap-4">
-                <ScoreRing score={resumeLatest.score} size={56} strokeWidth={6} />
-                <div className="min-w-0">
-                  <p className="text-xs text-text-tertiary mb-0.5">
-                    {resumeData.pagination.total_results} total scan{resumeData.pagination.total_results !== 1 ? "s" : ""}
-                  </p>
-                  <p className="text-sm font-medium text-text-primary truncate">{resumeLatest.resume_title}</p>
-                  <p className="text-xs text-text-tertiary truncate">vs {resumeLatest.job_title}</p>
-                </div>
-              </div>
-            ) : (
-              <p className="text-sm text-text-tertiary">No scans yet — click to run your first one.</p>
-            )}
+          <Link href="/ats-scorer/resume">
+            <StatsCard
+              icon={FileText}
+              title="Resume Avg Score"
+              value={resumeLoading ? "…" : resumeAvg !== null ? `${resumeAvg}/100` : "—"}
+              trend={totalResumeScans ? `${totalResumeScans} scan${totalResumeScans !== 1 ? "s" : ""}` : "No scans yet"}
+              trendUp={totalResumeScans > 0}
+            />
           </Link>
 
-          <Link
-            href="/ats-scorer/cover-letter"
-            className="rounded-xl border border-border bg-surface p-6 hover:border-border-bright transition-all group"
-          >
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <div className="w-10 h-10 rounded-full bg-accent/10 border border-accent/20 flex items-center justify-center">
-                  <Mail className="w-5 h-5 text-accent" />
-                </div>
-                <h2 className="text-base font-semibold text-text-primary">Cover Letter</h2>
-              </div>
-              <ArrowRight className="w-4 h-4 text-text-tertiary group-hover:text-accent transition-colors" />
-            </div>
-
-            {coverLetterLoading ? (
-              <div className="h-16 bg-white/[0.04] rounded-lg animate-pulse" />
-            ) : coverLetterData && coverLetterData.pagination.total_results > 0 && coverLetterLatest ? (
-              <div className="flex items-center gap-4">
-                <ScoreRing score={coverLetterLatest.score} size={56} strokeWidth={6} />
-                <div className="min-w-0">
-                  <p className="text-xs text-text-tertiary mb-0.5">
-                    {coverLetterData.pagination.total_results} total scan{coverLetterData.pagination.total_results !== 1 ? "s" : ""}
-                  </p>
-                  <p className="text-sm font-medium text-text-primary truncate">{coverLetterLatest.cover_letter_title}</p>
-                  <p className="text-xs text-text-tertiary truncate">vs {coverLetterLatest.job_title}</p>
-                </div>
-              </div>
-            ) : (
-              <p className="text-sm text-text-tertiary">No scans yet — click to run your first one.</p>
-            )}
+          <Link href="/ats-scorer/cover-letter">
+            <StatsCard
+              icon={Mail}
+              title="Cover Letter Avg Score"
+              value={coverLetterLoading ? "…" : coverLetterAvg !== null ? `${coverLetterAvg}/100` : "—"}
+              trend={totalCLScans ? `${totalCLScans} scan${totalCLScans !== 1 ? "s" : ""}` : "No scans yet"}
+              trendUp={totalCLScans > 0}
+            />
           </Link>
         </div>
+
+        {/* Latest scans — separate from the avg cards above */}
+        {!resumeLoading && !coverLetterLoading && (resumeLatest || coverLetterLatest) && (
+          <div>
+            <h2 className="text-sm font-semibold text-text-secondary mb-3">Latest Scans</h2>
+            <div className="space-y-2">
+              {resumeLatest && (
+                <Link
+                  href={`/ats-scorer/resume/scan/${resumeLatest.id}`}
+                  className="flex items-center gap-4 p-4 rounded-xl border border-border bg-surface hover:border-border-bright transition-all group"
+                >
+                  <ScoreRing score={resumeLatest.score} size={40} strokeWidth={4} showLabel={false} />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-text-primary truncate">
+                      {resumeLatest.job_title}{" "}
+                      <span className="text-xs font-normal text-text-tertiary">· Resume</span>
+                    </p>
+                    <div className="flex items-center gap-3 mt-1 flex-wrap">
+                      {resumeLatest.company_name && (
+                        <span className="flex items-center gap-1 text-xs text-text-tertiary">
+                          <Building2 className="w-3 h-3" /> {resumeLatest.company_name}
+                        </span>
+                      )}
+                      <span className="flex items-center gap-1 text-xs text-text-tertiary">
+                        <Calendar className="w-3 h-3" /> {new Date(resumeLatest.created_at).toLocaleDateString()}
+                      </span>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-text-tertiary group-hover:text-accent transition-colors" />
+                </Link>
+              )}
+
+              {coverLetterLatest && (
+                <Link
+                  href={`/ats-scorer/cover-letter/scan/${coverLetterLatest.id}`}
+                  className="flex items-center gap-4 p-4 rounded-xl border border-border bg-surface hover:border-border-bright transition-all group"
+                >
+                  <ScoreRing score={coverLetterLatest.score} size={40} strokeWidth={4} showLabel={false} />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-text-primary truncate">
+                      {coverLetterLatest.job_title}{" "}
+                      <span className="text-xs font-normal text-text-tertiary">· Cover Letter</span>
+                    </p>
+                    <div className="flex items-center gap-3 mt-1 flex-wrap">
+                      {coverLetterLatest.company_name && (
+                        <span className="flex items-center gap-1 text-xs text-text-tertiary">
+                          <Building2 className="w-3 h-3" /> {coverLetterLatest.company_name}
+                        </span>
+                      )}
+                      <span className="flex items-center gap-1 text-xs text-text-tertiary">
+                        <Calendar className="w-3 h-3" /> {new Date(coverLetterLatest.created_at).toLocaleDateString()}
+                      </span>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-text-tertiary group-hover:text-accent transition-colors" />
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </PageTransition>
   );
