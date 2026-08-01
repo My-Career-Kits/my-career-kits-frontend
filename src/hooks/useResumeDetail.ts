@@ -10,6 +10,12 @@ export async function fetchResumeDetail(uuid: string): Promise<Resume> {
 
 function isStillProcessing(resume: Resume | undefined): boolean {
   if (!resume) return false;
+  // Uploaded resumes are extracted synchronously at upload time -- there's
+  // no async AI step to wait on, so `content.personal_info.name` will
+  // never populate for them (they use `paragraphs`/`raw_text` instead).
+  // Without this check, every uploaded resume view would poll needlessly
+  // until MAX_POLL_ATTEMPTS is hit.
+  if (resume.source === "uploaded") return false;
   return !resume.content?.personal_info?.name;
 }
 

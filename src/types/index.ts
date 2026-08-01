@@ -48,6 +48,7 @@ export interface Resume {
   title: string;
   content: ResumeContent;
   raw_text: string | null;
+  paragraphs?: CoverLetterParagraph[];
   source: ResumeSource;
   created_at: string;
   updated_at: string;
@@ -74,6 +75,13 @@ export interface CoverLetterContent {
   sign_off: string;
 }
 
+export type ParagraphAlignment = "left" | "center" | "right" | "justify";
+
+export interface CoverLetterParagraph {
+  text: string;
+  alignment: ParagraphAlignment;
+}
+
 export interface CoverLetter {
   uuid: string;
   title: string;
@@ -81,7 +89,7 @@ export interface CoverLetter {
   job_title: string;
   content: CoverLetterContent;
   raw_text: string | null;
-  paragraphs?: string[];
+  paragraphs?: CoverLetterParagraph[];
   source: CoverLetterSource;
   resume: number | null;
   created_at: string;

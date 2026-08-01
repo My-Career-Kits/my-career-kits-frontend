@@ -123,7 +123,9 @@ function NewCoverLetterAtsScanContent() {
             />
             <p className="text-xs text-text-tertiary mt-1">
               {jobDescription.trim().length} characters
-              {jobDescription.trim().length < 30 && " — paste the full posting for an accurate score"}
+              {jobDescription.trim().length < 30 && (
+              <span className="text-danger"> — must be greater than 30 characters</span>
+              )}
             </p>
           </div>
 

@@ -154,7 +154,7 @@ export default function CoverLetterCard({ coverLetter, index = 0 }: CoverLetterC
             View
           </Link>
           <button
-            onClick={() => router.push(`/ats-scorer/cover-letter?coverLetter=${coverLetter.uuid}`)}
+            onClick={() => router.push(`/ats-scorer/cover-letter/${coverLetter.uuid}`)}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] text-text-secondary hover:text-accent hover:bg-accent/10 transition-all"
             >
             <BarChart3 className="w-3.5 h-3.5" />

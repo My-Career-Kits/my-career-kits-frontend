@@ -223,7 +223,7 @@ export default function CoverLetterDetailPage() {
               className="rounded-xl border border-border bg-surface p-5 space-y-3"
             >
               <button
-                onClick={() => router.push(`/ats-scorer/cover-letter/${uuid}`)}
+                onClick={() => router.push(`/ats-scorer/cover-letter/new?coverLetter=${uuid}`)}
                 className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-accent text-black text-sm font-semibold hover:bg-accent-dark transition-colors shadow-[0_0_20px_rgba(0,194,255,0.3)]"
               >
                 <BarChart3 className="w-4 h-4" />

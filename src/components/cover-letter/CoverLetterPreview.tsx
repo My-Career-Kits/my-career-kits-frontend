@@ -22,16 +22,26 @@ export default function CoverLetterPreview({
 
     return (
       <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px]">
-        <div className="mb-6 rounded-lg bg-amber-500/10 border border-amber-500/20 px-4 py-3">
+        {/* <div className="mb-6 rounded-lg bg-amber-500/10 border border-amber-500/20 px-4 py-3">
           <p className="text-xs text-amber-400">
             This is an extracted preview. Formatting may differ from your original file.
           </p>
-        </div>
+        </div> */}
 
         <div className="space-y-6">
           {paragraphs.map((paragraph, i) => (
-            <p key={`uploaded-para-${i}`} className="text-sm leading-7 text-text-secondary">
-              {paragraph}
+            <p
+              key={`uploaded-para-${i}`}
+              className="text-sm leading-7 text-text-secondary"
+              style={{
+                textAlign: paragraph.alignment,
+                // preserves any internal line breaks (e.g. from OCR'd
+                // content) without collapsing them, while still wrapping
+                // and collapsing stray extra spaces like normal text
+                whiteSpace: "pre-line",
+              }}
+            >
+              {paragraph.text}
             </p>
           ))}
         </div>

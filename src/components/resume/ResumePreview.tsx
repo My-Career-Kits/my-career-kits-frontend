@@ -18,31 +18,10 @@ interface ResumePreviewProps {
 }
 
 /**
- * Extracted PDF text often has a hard line break every ~15 words (an
- * artifact of the original PDF's layout), plus hyphenated words split
- * across lines ("environ-\nments"). Rendered as-is, that produces the
- * broken, choppy look. This just reflows those wrap artifacts back into
- * normal readable text — real paragraph breaks (blank lines in the
- * source) are preserved; only the mid-sentence wrap breaks are removed.
- * This does not restructure the display in any other way.
- */
-function reflowRawText(rawText: string): string[] {
-  return rawText
-    .split(/\n\s*\n/) // real paragraph breaks = blank lines
-    .map((block) =>
-      block
-        .replace(/-\n\s*/g, "") // "environ-\nments" -> "environments"
-        .replace(/\s*\n\s*/g, " ") // remaining line breaks are just wrap artifacts -> space
-        .trim()
-    )
-    .filter((block) => block.length > 0);
-}
-
-/**
- * On-screen viewer only. Uploaded resumes (no structured `content`) show
- * their raw extracted text, reflowed for readability (see reflowRawText) —
- * this component does not otherwise restructure or add anything to an
- * uploaded file's display.
+ * On-screen viewer only. Uploaded resumes render `resume.paragraphs`
+ * (structured text + alignment produced by the backend extraction
+ * pipeline) directly -- no client-side reflow/reparsing needed, since the
+ * extractor already handles line-wrap joining and alignment detection.
  *
  * Generated resumes use resolveResumeHeader for the name/contact header,
  * shared with the PDF export so both stay in sync.
@@ -69,12 +48,28 @@ export default function ResumePreview({ resume, currentUser }: ResumePreviewProp
   }
 
   if (resume.source === "uploaded") {
-    const paragraphs = reflowRawText(resume.raw_text ?? "");
+    const paragraphs = resume.paragraphs ?? [];
+
+    if (paragraphs.length === 0) {
+      return (
+        <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px] flex items-center justify-center">
+          <p className="text-sm text-text-secondary">No preview available.</p>
+        </div>
+      );
+    }
+
     return (
       <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px]">
         {paragraphs.map((para, i) => (
-          <p key={i} className="font-sans text-sm leading-relaxed text-text-secondary mb-4 last:mb-0">
-            {para}
+          <p
+            key={i}
+            className="font-sans text-sm leading-relaxed text-text-secondary mb-4 last:mb-0"
+            style={{
+              textAlign: para.alignment,
+              whiteSpace: "pre-line",
+            }}
+          >
+            {para.text}
           </p>
         ))}
       </div>

@@ -150,7 +150,7 @@ export default function ResumeCard({ resume, onMouseEnter, index = 0 }: ResumeCa
             <Eye className="w-3.5 h-3.5" /> View
           </Link>
           <button
-            onClick={() => router.push(`/ats-scorer/resume?resume=${resume.uuid}`)}
+            onClick={() => router.push(`/ats-scorer/resume/${resume.uuid}`)}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] text-text-secondary hover:text-accent hover:bg-accent/10 transition-all"
             >
             <BarChart3 className="w-3.5 h-3.5" /> ATS Score
