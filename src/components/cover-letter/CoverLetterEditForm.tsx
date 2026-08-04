@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import type { CoverLetter, CoverLetterContent } from "@/types";
 import CoverLetterRawTextEditForm from "./CoverLetterRawTextEditForm";
@@ -61,6 +61,11 @@ function StructuredCoverLetterEditForm({
   });
 
   const [formData, setFormData] = useState<CoverLetterContent>(withDefaults(content));
+
+  // Sync internal state if the parent updates the content prop upon re-opening/fetching
+  useEffect(() => {
+    setFormData(withDefaults(content));
+  }, [content]);
 
   const updateField = <K extends keyof CoverLetterContent>(
     field: K,

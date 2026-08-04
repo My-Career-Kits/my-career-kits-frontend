@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import PageTransition from "@/components/shared/PageTransition";
 import ResumePreview from "@/components/resume/ResumePreview";
 import ResumeEditForm from "@/components/resume/ResumeEditForm";
+import ResumeRawTextEditForm from "@/components/resume/ResumeRawTextEditForm";
 import SkeletonCard from "@/components/shared/SkeletonCard";
 import ErrorAlert from "@/components/shared/ErrorAlert";
 import DeleteConfirmModal from "@/components/shared/DeleteConfirmModal";
@@ -32,12 +33,6 @@ export default function ResumeDetailPage() {
   const router = useRouter();
   const uuid = params.uuid as string;
 
-  // `isPending` (not `isLoading`) is what we want here. In TanStack Query v5,
-  // isLoading = isPending && isFetching, which can briefly be `false` while
-  // the query is disabled/not-yet-enabled (e.g. uuid not resolved yet on
-  // first render). isPending stays `true` for the entire window where there
-  // is no data yet, regardless of fetch/enabled state — so it can never
-  // slip through and let `resume` reach the UI as undefined.
   const { data: resume, isPending, isError, refetch } = useResumeDetail(uuid);
 
   const updateResume = useUpdateResume();
@@ -48,14 +43,6 @@ export default function ResumeDetailPage() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
 
-  // Single source of truth passed down to both the on-screen preview and the
-  // PDF export, so if a resume (generated or uploaded) has no name/email of
-  // its own, both fall back to the logged-in account's real name/email
-  // instead of showing "Untitled".
-  //
-  // NOTE: if useAuth() returns the user object under a different shape than
-  // `user.name` / `user.email` (e.g. `user.full_name`), update the two
-  // fields below to match.
   const fallbackUser = { name: user?.name, email: user?.email };
 
   const handleSave = async (content: ResumeContent) => {
@@ -63,7 +50,16 @@ export default function ResumeDetailPage() {
       await updateResume.mutateAsync({ uuid, data: { content } });
       setIsEditing(false);
     } catch {
-      // Toast handled by hook's onError; keep editor open so user doesn't lose their changes
+      // Toast handled by hook's onError
+    }
+  };
+
+  const handleSaveRawText = async (rawText: string) => {
+    try {
+      await updateResume.mutateAsync({ uuid, data: { raw_text: rawText } });
+      setIsEditing(false);
+    } catch {
+      // Toast handled by hook's onError
     }
   };
 
@@ -89,14 +85,7 @@ export default function ResumeDetailPage() {
     }
   };
 
-  // Covers: initial load, uuid not yet resolved, query briefly disabled.
-  // Checking `!resume` alongside isPending means we never fall through to
-  // the main render with no data, even if query flags are momentarily
-  // inconsistent with each other.
   if (isPending || !resume) {
-    // isError can technically be true at the same time as isPending in some
-    // edge cases (e.g. retry logic) — show the error state in that case
-    // instead of a skeleton that never resolves.
     if (isError) {
       return (
         <PageTransition>
@@ -172,11 +161,19 @@ export default function ResumeDetailPage() {
               </div>
 
               {isEditing ? (
-                <ResumeEditForm
-                  content={resume.content}
-                  onSave={handleSave}
-                  onCancel={() => setIsEditing(false)}
-                />
+                resume.source === "uploaded" ? (
+                  <ResumeRawTextEditForm
+                    rawText={resume.raw_text ?? ""}
+                    onSave={handleSaveRawText}
+                    onCancel={() => setIsEditing(false)}
+                  />
+                ) : (
+                  <ResumeEditForm
+                    content={resume.content}
+                    onSave={handleSave}
+                    onCancel={() => setIsEditing(false)}
+                  />
+                )
               ) : (
                 <ResumePreview resume={resume} currentUser={fallbackUser} />
               )}

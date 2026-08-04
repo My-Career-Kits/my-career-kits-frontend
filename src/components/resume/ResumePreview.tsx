@@ -47,10 +47,10 @@ export default function ResumePreview({ resume, currentUser }: ResumePreviewProp
     );
   }
 
-  if (resume.source === "uploaded") {
-    const paragraphs = resume.paragraphs ?? [];
+    if (resume.source === "uploaded") {
+    const rawText = resume.raw_text ?? "";
 
-    if (paragraphs.length === 0) {
+    if (!rawText.trim()) {
       return (
         <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px] flex items-center justify-center">
           <p className="text-sm text-text-secondary">No preview available.</p>
@@ -60,18 +60,9 @@ export default function ResumePreview({ resume, currentUser }: ResumePreviewProp
 
     return (
       <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px]">
-        {paragraphs.map((para, i) => (
-          <p
-            key={i}
-            className="font-sans text-sm leading-relaxed text-text-secondary mb-4 last:mb-0"
-            style={{
-              textAlign: para.alignment,
-              whiteSpace: "pre-line",
-            }}
-          >
-            {para.text}
-          </p>
-        ))}
+        <div className="text-sm leading-7 text-text-secondary whitespace-pre-wrap">
+          {rawText}
+        </div>
       </div>
     );
   }

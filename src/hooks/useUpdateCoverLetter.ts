@@ -21,8 +21,9 @@ async function updateCoverLetter(uuid: string, data: UpdateCoverLetterData): Pro
 export function useUpdateCoverLetter() {
   return useMutation<CoverLetter, unknown, { uuid: string; data: UpdateCoverLetterData }>({
     mutationFn: ({ uuid, data }) => updateCoverLetter(uuid, data),
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["coverLetter", variables.uuid] });
+    onSuccess: (updatedCoverLetter, variables) => {
+      // Instantly update the single cover letter cache with the server response
+      queryClient.setQueryData(["coverLetter", variables.uuid], updatedCoverLetter);
       queryClient.invalidateQueries({ queryKey: ["coverLetters"] });
     },
     onError: (err) => {
