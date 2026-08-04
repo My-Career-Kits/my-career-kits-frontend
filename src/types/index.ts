@@ -4,6 +4,7 @@ export interface User {
   name: string;
   username: string | null;
   bio: string | null;
+  role: "user" | "author";
 }
 
 export interface UserSettings {
@@ -266,3 +267,40 @@ export type FooterConfig = {
     href: string;
   }[];
 };
+
+// ── Blog ─────────────────────────────────────────────────────────────────
+
+export type BlogHeadingLevel = "h1" | "h2" | "h3" | "h4" | "h5" | null;
+
+export interface BlogParagraph {
+  text: string;
+  alignment: ParagraphAlignment;
+  level: BlogHeadingLevel;
+}
+
+export interface BlogListItem {
+  uuid: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  published: boolean;
+  created_at: string;
+}
+
+export interface BlogDetail {
+  uuid: string;
+  slug: string;
+  title: string;
+  paragraphs: BlogParagraph[];
+  raw_text: string;
+  published: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PaginatedResponse<T> {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: T[];
+}

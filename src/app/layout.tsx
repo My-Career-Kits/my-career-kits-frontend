@@ -9,7 +9,7 @@ const outfit = Outfit({
   variable: "--font-outfit",
 });
 export const metadata: Metadata = {
-  title: "MyCareerKits — AI-Powered Career Platform",
+  title: "MyCareerKits | AI-Powered Career Platform",
   description: "Build resumes, find jobs, write cover letters with AI.",
   icons: {
     icon: "/logo-mark.png",

@@ -1,21 +1,49 @@
 import type { Metadata } from "next";
-import { FileText } from "lucide-react";
+import BlogCard from "@/components/blog/BlogCard";
+import BlogPaginationControls from "@/components/blog/BlogPaginationControls";
+import { BlogEmptyState, BlogFetchErrorState } from "@/components/blog/BlogListStates";
+import type { PaginatedResponse, BlogListItem } from "@/types";
 
 export const metadata: Metadata = {
   title: "Blog | MyCareerKits",
   description: "Career advice and product updates from MyCareerKits.",
 };
 
-export default function BlogPage() {
+type BlogListResult =
+  | { status: "ok"; data: PaginatedResponse<BlogListItem> }
+  | { status: "error" };
+
+async function getBlogs(page: number): Promise<BlogListResult> {
+  try {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/blog/?page=${page}`, {
+      next: { revalidate: 300 },
+    });
+    if (!res.ok) {
+      return { status: "error" };
+    }
+    const data: PaginatedResponse<BlogListItem> = await res.json();
+    return { status: "ok", data };
+  } catch {
+    return { status: "error" };
+  }
+}
+
+export default async function BlogPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  const { page: pageParam } = await searchParams;
+  const page = Math.max(1, Number(pageParam) || 1);
+  const result = await getBlogs(page);
+
   return (
     <div className="relative overflow-hidden">
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[1px] bg-gradient-to-r from-transparent via-accent/30 to-transparent" />
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[400px] h-[80px] bg-accent/4 blur-[60px] pointer-events-none" />
 
       <div className="relative max-w-3xl mx-auto px-6 py-20">
-        <p className="text-xs font-semibold text-accent uppercase tracking-widest mb-3">
-          Blog
-        </p>
+        <p className="text-xs font-semibold text-accent uppercase tracking-widest mb-3">Blog</p>
         <h1 className="text-3xl font-bold text-text-primary mb-4">
           Career advice, from the team building MyCareerKits.
         </h1>
@@ -24,25 +52,25 @@ export default function BlogPage() {
           straight from the team at Shenmibox Ltd.
         </p>
 
-        {/* Honest empty state — no fabricated posts */}
-        <div className="rounded-lg border border-border bg-surface/20 p-10 text-center">
-          <div className="w-9 h-9 rounded-lg bg-accent/15 border border-accent/25 flex items-center justify-center mx-auto mb-4">
-            <FileText className="w-4 h-4 text-accent" />
-          </div>
-          <h2 className="text-base font-semibold text-text-primary mb-2">
-            No posts published yet
-          </h2>
-          <p className="text-sm text-text-secondary leading-relaxed max-w-md mx-auto mb-6">
-            We&apos;re working on our first articles. Check back soon, or reach out if
-            there&apos;s something specific you&apos;d like us to cover.
-          </p>
-          <a
-            href="mailto:hello@mycareerkits.com?subject=Blog%20topic%20suggestion"
-            className="inline-flex items-center gap-2 rounded-lg border border-accent/30 bg-accent/10 px-4 py-2 text-sm font-medium text-accent hover:bg-accent/15 transition-colors"
-          >
-            Suggest a topic
-          </a>
-        </div>
+        {result.status === "error" && <BlogFetchErrorState />}
+
+        {result.status === "ok" && result.data.results.length === 0 && <BlogEmptyState />}
+
+        {result.status === "ok" && result.data.results.length > 0 && (
+          <>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {result.data.results.map((blog, i) => (
+                <BlogCard key={blog.uuid} blog={blog} index={i} />
+              ))}
+            </div>
+
+            <BlogPaginationControls
+              currentPage={page}
+              hasNext={!!result.data.next}
+              hasPrevious={!!result.data.previous}
+            />
+          </>
+        )}
       </div>
     </div>
   );
