@@ -20,9 +20,7 @@ type LoginForm = z.infer<typeof loginSchema>;
 export default function LoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  // Default target is now "/" since home renders the dashboard for
-  // authenticated users in place — we no longer push straight to /dashboard.
-  const redirect = searchParams.get("redirect") || "/";
+  const redirect = searchParams.get("redirect") || "dashboard";
   const { login, isAuthenticated, isLoading: authLoading } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);

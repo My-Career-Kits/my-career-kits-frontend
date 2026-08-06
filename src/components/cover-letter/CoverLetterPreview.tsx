@@ -12,7 +12,8 @@ export default function CoverLetterPreview({
 }: CoverLetterPreviewProps) {
   // ── UPLOADED COVER LETTER: structured paragraphs (text + images) ──────
   if (coverLetter.source === "uploaded") {
-    const hasParagraphs = coverLetter.paragraphs && coverLetter.paragraphs.length > 0;
+    const paragraphs = coverLetter.paragraphs;
+    const hasParagraphs = paragraphs && paragraphs.length > 0;
 
     if (!hasParagraphs) {
       const rawText = coverLetter.raw_text ?? "";
@@ -34,7 +35,7 @@ export default function CoverLetterPreview({
 
     return (
       <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px]">
-        <DocumentRenderer blocks={coverLetter.paragraphs} />
+        <DocumentRenderer blocks={paragraphs} />
       </div>
     );
   }

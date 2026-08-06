@@ -20,7 +20,8 @@ export default function ResumePreview({ resume, currentUser }: ResumePreviewProp
 
   // ── UPLOADED RESUME: structured paragraphs (text + images) ────────────
   if (resume.source === "uploaded") {
-    const hasParagraphs = resume.paragraphs && resume.paragraphs.length > 0;
+    const paragraphs = resume.paragraphs;
+    const hasParagraphs = paragraphs && paragraphs.length > 0;
 
     if (!hasParagraphs) {
       const rawText = resume.raw_text ?? "";
@@ -42,7 +43,7 @@ export default function ResumePreview({ resume, currentUser }: ResumePreviewProp
 
     return (
       <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px]">
-        <DocumentRenderer blocks={resume.paragraphs} />
+        <DocumentRenderer blocks={paragraphs} />
       </div>
     );
   }

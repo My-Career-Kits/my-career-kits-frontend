@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import BlogCard from "@/components/blog/BlogCard";
 import BlogPaginationControls from "@/components/blog/BlogPaginationControls";
-import { BlogEmptyState, BlogFetchErrorState } from "@/components/blog/BlogListStates";
+import {
+  BlogEmptyState,
+  BlogFetchErrorState,
+} from "@/components/blog/BlogListStates";
 import type { PaginatedResponse, BlogListItem } from "@/types";
 
 export const metadata: Metadata = {
@@ -15,12 +18,17 @@ type BlogListResult =
 
 async function getBlogs(page: number): Promise<BlogListResult> {
   try {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/blog/?page=${page}`, {
-      next: { revalidate: 300 },
-    });
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/blog/?page=${page}`,
+      {
+        next: { revalidate: 300 },
+      }
+    );
+
     if (!res.ok) {
       return { status: "error" };
     }
+
     const data: PaginatedResponse<BlogListItem> = await res.json();
     return { status: "ok", data };
   } catch {
@@ -43,10 +51,15 @@ export default async function BlogPage({
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[400px] h-[80px] bg-accent/4 blur-[60px] pointer-events-none" />
 
       <div className="relative max-w-3xl mx-auto px-6 py-20">
-        <p className="text-xs font-semibold text-accent uppercase tracking-widest mb-3"><h1>Blog</h1></p>
-            {result.status === "error" && <BlogFetchErrorState />}
+        <h1 className="text-3xl font-bold text-accent text-center mb-8">
+            Blog
+        </h1>
 
-        {result.status === "ok" && result.data.results.length === 0 && <BlogEmptyState />}
+        {result.status === "error" && <BlogFetchErrorState />}
+
+        {result.status === "ok" && result.data.results.length === 0 && (
+          <BlogEmptyState />
+        )}
 
         {result.status === "ok" && result.data.results.length > 0 && (
           <>
