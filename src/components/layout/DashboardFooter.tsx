@@ -16,7 +16,7 @@ export default function DashboardFooter() {
 
       <div className="px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
         <p className="text-xs text-text-tertiary">
-          © {new Date().getFullYear()} MyCareerKits. A product of Shenmibox Ltd.
+          © {new Date().getFullYear()} MyCareerKits.
         </p>
         <div className="flex items-center gap-4">
           <Link

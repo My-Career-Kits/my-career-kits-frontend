@@ -159,9 +159,6 @@ export default function Footer() {
         >
           <div className="text-xs text-text-tertiary text-center md:text-left">
             <p>{config.legal.copyright}</p>
-            <p className="mt-1">
-              Company No. {config.legal.companyNumber} · {config.legal.registeredAddress}
-            </p>
           </div>
 
           <div className="flex items-center gap-3">

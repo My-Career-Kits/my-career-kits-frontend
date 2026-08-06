@@ -44,17 +44,6 @@ export interface ResumeContent {
   achievements: string[];
 }
 
-export interface Resume {
-  uuid: string;
-  title: string;
-  content: ResumeContent;
-  raw_text: string | null;
-  paragraphs?: CoverLetterParagraph[];
-  source: ResumeSource;
-  created_at: string;
-  updated_at: string;
-}
-
 export type CoverLetterSource = "generated" | "uploaded";
 
 export interface CoverLetterListItem {
@@ -77,10 +66,31 @@ export interface CoverLetterContent {
 }
 
 export type ParagraphAlignment = "left" | "center" | "right" | "justify";
+export type BlogHeadingLevel = "h1" | "h2" | "h3" | "h4" | "h5" | null;
 
-export interface CoverLetterParagraph {
+// ── Unified document block (text, heading, or image) ────────────────────
+export interface DocumentBlock {
   text: string;
   alignment: ParagraphAlignment;
+  level: BlogHeadingLevel;
+  type?: "text" | "image";
+  image_data?: string;      // base64 data URI or external URL
+  image_format?: string;    // "png" | "jpeg" | "webp"
+}
+
+// Backward-compatible aliases
+export interface BlogParagraph extends DocumentBlock {}
+export interface CoverLetterParagraph extends DocumentBlock {}
+
+export interface Resume {
+  uuid: string;
+  title: string;
+  content: ResumeContent;
+  raw_text: string | null;
+  paragraphs?: DocumentBlock[];
+  source: ResumeSource;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface CoverLetter {
@@ -90,7 +100,7 @@ export interface CoverLetter {
   job_title: string;
   content: CoverLetterContent;
   raw_text: string | null;
-  paragraphs?: CoverLetterParagraph[];
+  paragraphs?: DocumentBlock[];
   source: CoverLetterSource;
   resume: number | null;
   created_at: string;
@@ -191,27 +201,20 @@ export interface CoverLetterGenerateInput {
 
 export interface AtsScore {
   id: string;
-
-  // Resume scan fields
   resume_uuid?: string;
   resume_title?: string;
-
-  // Cover letter scan fields
   cover_letter_uuid?: string;
   cover_letter_title?: string;
-
   job_title: string;
   company_name: string | null;
   job_description: string;
   saved_job_uuid: string | null;
-
   score: number;
   matched_keywords: string[];
   missing_keywords: string[];
   strengths: string[];
   improvements: string[];
   formatting_issues: string[];
-
   created_at: string;
 }
 
@@ -258,8 +261,6 @@ export type FooterConfig = {
     }[];
   };
   legal: {
-    companyNumber: string;
-    registeredAddress: string;
     copyright: string;
   };
   social: {
@@ -269,14 +270,6 @@ export type FooterConfig = {
 };
 
 // ── Blog ─────────────────────────────────────────────────────────────────
-
-export type BlogHeadingLevel = "h1" | "h2" | "h3" | "h4" | "h5" | null;
-
-export interface BlogParagraph {
-  text: string;
-  alignment: ParagraphAlignment;
-  level: BlogHeadingLevel;
-}
 
 export interface BlogListItem {
   uuid: string;

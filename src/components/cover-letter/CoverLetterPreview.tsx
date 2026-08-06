@@ -1,6 +1,7 @@
 "use client";
 
 import type { CoverLetter } from "@/types";
+import DocumentRenderer from "@/components/shared/DocumentRenderer";
 
 interface CoverLetterPreviewProps {
   coverLetter: CoverLetter;
@@ -9,28 +10,36 @@ interface CoverLetterPreviewProps {
 export default function CoverLetterPreview({
   coverLetter,
 }: CoverLetterPreviewProps) {
+  // ── UPLOADED COVER LETTER: structured paragraphs (text + images) ──────
   if (coverLetter.source === "uploaded") {
-    const rawText = coverLetter.raw_text ?? "";
+    const hasParagraphs = coverLetter.paragraphs && coverLetter.paragraphs.length > 0;
 
-    if (!rawText.trim()) {
+    if (!hasParagraphs) {
+      const rawText = coverLetter.raw_text ?? "";
+      if (!rawText.trim()) {
+        return (
+          <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px] flex items-center justify-center">
+            <p className="text-sm text-text-secondary">No preview available.</p>
+          </div>
+        );
+      }
       return (
-        <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px] flex items-center justify-center">
-          <p className="text-sm text-text-secondary">No preview available.</p>
+        <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px]">
+          <div className="text-sm leading-7 text-text-secondary whitespace-pre-wrap">
+            {rawText}
+          </div>
         </div>
       );
     }
 
-    // Use raw_text as the single source of truth so the preview always
-    // matches exactly what the user sees in the textarea.
     return (
       <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px]">
-        <div className="text-sm leading-7 text-text-secondary whitespace-pre-wrap">
-          {rawText}
-        </div>
+        <DocumentRenderer blocks={coverLetter.paragraphs} />
       </div>
     );
   }
 
+  // ── GENERATED COVER LETTER: structured content view ───────────────────
   const content = {
     greeting: coverLetter.content?.greeting ?? "",
     opening_paragraph: coverLetter.content?.opening_paragraph ?? "",

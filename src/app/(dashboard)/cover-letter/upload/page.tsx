@@ -10,8 +10,8 @@ import AIProcessingIndicator from "@/components/shared/AIProcessingIndicator";
 import { useUploadCoverLetter } from "@/hooks/useUploadCoverLetter";
 import { parseBackendError } from "@/lib/api";
 
-const ACCEPTED_EXTENSIONS = ["pdf", "docx", "doc"];
-const MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
+const ACCEPTED_EXTENSIONS = ["pdf", "docx"];
+const MAX_SIZE_BYTES = 5 * 1024 * 1024;
 
 const AI_STAGES = [
   "Reading your document...",
@@ -26,7 +26,7 @@ function getExtension(filename: string): string {
 function validateFile(file: File): string | null {
   const ext = getExtension(file.name);
   if (!ACCEPTED_EXTENSIONS.includes(ext)) {
-    return "Only PDF and Word documents (.pdf, .docx, .doc) are allowed.";
+    return "Only PDF and Word documents (.pdf, .docx) are allowed.";
   }
   if (file.size > MAX_SIZE_BYTES) {
     return "File size cannot exceed 5MB.";
@@ -125,7 +125,6 @@ export default function CoverLetterUploadPage() {
             )}
           </AnimatePresence>
 
-          {/* File dropzone */}
           {!selectedFile ? (
             <div
               onDrop={onDrop}
@@ -148,13 +147,13 @@ export default function CoverLetterUploadPage() {
                   Drag &amp; drop your cover letter here
                 </p>
                 <p className="text-xs text-text-tertiary mt-1">
-                  or click to browse — PDF, DOCX, or DOC, up to 5MB
+                  or click to browse — PDF or DOCX, up to 5MB
                 </p>
               </div>
               <input
                 ref={inputRef}
                 type="file"
-                accept=".pdf,.docx,.doc"
+                accept=".pdf,.docx"
                 onChange={onInputChange}
                 disabled={isUploading}
                 className="hidden"

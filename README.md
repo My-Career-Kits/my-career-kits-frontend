@@ -145,4 +145,3 @@ The frontend expects a Django REST backend with these endpoints:
 
 ## License
 
-© 2025 MyCareerKits. A product of Shenmibox Ltd — Registered in England & Wales.

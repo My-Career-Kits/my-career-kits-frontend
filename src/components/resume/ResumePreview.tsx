@@ -1,44 +1,15 @@
 "use client";
+
 import type { Resume } from "@/types";
 import { resolveResumeHeader, buildContactLine } from "@/lib/resumeHeader";
+import DocumentRenderer from "@/components/shared/DocumentRenderer";
 
 interface ResumePreviewProps {
   resume: Resume;
-  /**
-   * Pass the logged-in user's name/email here (e.g. from useAuth()) so that
-   * if content.personal_info is missing, we fall back to the account owner's
-   * real info instead of resume.title. Optional — if omitted, we just show
-   * a placeholder.
-   *
-   * Example in the parent page:
-   *   const { user } = useAuth();
-   *   <ResumePreview resume={resume} currentUser={{ name: user?.name, email: user?.email }} />
-   */
   currentUser?: { name?: string; email?: string };
 }
 
-/**
- * On-screen viewer only. Uploaded resumes render `resume.paragraphs`
- * (structured text + alignment produced by the backend extraction
- * pipeline) directly -- no client-side reflow/reparsing needed, since the
- * extractor already handles line-wrap joining and alignment detection.
- *
- * Generated resumes use resolveResumeHeader for the name/contact header,
- * shared with the PDF export so both stay in sync.
- *
- * List sections (Experience, Education, Projects, Certifications,
- * Achievements) all use the same bulleted (list-disc) treatment, matching
- * exportResumeToPdf, so what the user sees here is exactly what they get
- * in the downloaded PDF — no section looks different between preview and
- * download.
- *
- * PDF export does not read from this component — see exportResumeToPdf.
- */
 export default function ResumePreview({ resume, currentUser }: ResumePreviewProps) {
-  // Belt-and-suspenders: the parent page should never render this with an
-  // undefined resume, but if it ever does (a future refactor, a different
-  // caller, race condition, etc.), fail soft instead of throwing a
-  // TypeError that crashes the whole page.
   if (!resume) {
     return (
       <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px] flex items-center justify-center text-text-tertiary text-sm">
@@ -47,26 +18,36 @@ export default function ResumePreview({ resume, currentUser }: ResumePreviewProp
     );
   }
 
-    if (resume.source === "uploaded") {
-    const rawText = resume.raw_text ?? "";
+  // ── UPLOADED RESUME: structured paragraphs (text + images) ────────────
+  if (resume.source === "uploaded") {
+    const hasParagraphs = resume.paragraphs && resume.paragraphs.length > 0;
 
-    if (!rawText.trim()) {
+    if (!hasParagraphs) {
+      const rawText = resume.raw_text ?? "";
+      if (!rawText.trim()) {
+        return (
+          <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px] flex items-center justify-center">
+            <p className="text-sm text-text-secondary">No preview available.</p>
+          </div>
+        );
+      }
       return (
-        <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px] flex items-center justify-center">
-          <p className="text-sm text-text-secondary">No preview available.</p>
+        <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px]">
+          <div className="text-sm leading-7 text-text-secondary whitespace-pre-wrap">
+            {rawText}
+          </div>
         </div>
       );
     }
 
     return (
       <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px]">
-        <div className="text-sm leading-7 text-text-secondary whitespace-pre-wrap">
-          {rawText}
-        </div>
+        <DocumentRenderer blocks={resume.paragraphs} />
       </div>
     );
   }
 
+  // ── GENERATED RESUME: structured content view ─────────────────────────
   const content = resume.content;
   const header = resolveResumeHeader(resume, currentUser);
   const contactLine = buildContactLine(header);
@@ -77,9 +58,6 @@ export default function ResumePreview({ resume, currentUser }: ResumePreviewProp
   const certifications = content?.certifications ?? [];
   const achievements = content?.achievements ?? [];
 
-  // Shared bullet-list class, reused across Education, Projects,
-  // Certifications, and Achievements so they all match Experience's
-  // dot-bullet style (and, in turn, the PDF's bulletDot treatment).
   const bulletListClass = "list-disc list-inside space-y-1";
   const bulletItemClass = "text-sm text-text-secondary leading-relaxed";
 

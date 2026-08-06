@@ -1,10 +1,18 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
 @layer base {
+  /* ── Base font size: back to standard 16px ──
+     Your old 93.75% made the whole site 15px. 100% restores
+     the standard 16px root, so 1rem = 16px everywhere. */
   html {
-    font-size: 93.75%;
+    font-size: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
+
   :root {
     --background: #161D2E;
     --surface: #1E2740;
@@ -21,12 +29,7 @@
     --text-secondary: #AEBBD4;
     --text-tertiary: #7887A6;
 
-    /* Semantic tint tokens — used instead of Tailwind's color/10, color/20
-       opacity modifiers. Those compute off whatever --accent/--success/etc.
-       currently is, and the light-mode hex for those is a *dark* shade
-       chosen for text contrast, not for tinting — at 10-20% opacity it
-       nearly disappears against a light surface. These are tuned
-       independently per theme instead. */
+    /* Semantic tint tokens */
     --accent-bg: rgba(0, 194, 255, 0.10);
     --accent-border: rgba(0, 194, 255, 0.20);
     --success-bg: rgba(16, 185, 129, 0.10);
@@ -36,7 +39,8 @@
     --danger-bg: rgba(239, 68, 68, 0.10);
     --danger-border: rgba(239, 68, 68, 0.20);
   }
-html.light {
+
+  html.light {
     --background: #D6DAE3;
     --surface: #D6DAE3;
     --surface-elevated: #DBDFE7;
@@ -52,9 +56,6 @@ html.light {
     --text-secondary: #29323F;
     --text-tertiary: #4C5868;
 
-    /* Light-mode tints: fill stays subtle, border pushed stronger (0.30-0.35
-       vs 0.20) since a light-on-light fill alone won't read as a distinct
-       shape — the border carries the definition here. */
     --accent-bg: rgba(0, 96, 137, 0.08);
     --accent-border: rgba(0, 96, 137, 0.30);
     --success-bg: rgba(2, 89, 60, 0.08);
@@ -63,7 +64,7 @@ html.light {
     --warning-border: rgba(122, 72, 8, 0.30);
     --danger-bg: rgba(142, 23, 23, 0.08);
     --danger-border: rgba(142, 23, 23, 0.35);
-}
+  }
 
   body {
     background-color: var(--background);
@@ -71,14 +72,44 @@ html.light {
     font-size: 1rem;
     line-height: 1.6;
   }
+
+  /* ── Consistent heading scale ──
+     These ensure h1–h6 look polished even if a component forgets
+     an explicit Tailwind text-* class. */
+  h1 {
+    @apply text-4xl font-bold tracking-tight;
+  }
+  h2 {
+    @apply text-3xl font-semibold tracking-tight;
+  }
+  h3 {
+    @apply text-2xl font-semibold tracking-tight;
+  }
+  h4 {
+    @apply text-xl font-medium;
+  }
+  h5 {
+    @apply text-lg font-medium;
+  }
+  h6 {
+    @apply text-base font-medium;
+  }
+  p {
+    @apply text-base leading-relaxed;
+  }
+  strong, b {
+    @apply font-semibold text-text-primary;
+  }
+  small {
+    @apply text-sm;
+  }
+
   ::selection {
     background-color: rgba(0, 194, 255, 0.2);
     color: var(--text-primary);
   }
 
-  /* Custom scrollbar — tied to theme variables instead of the browser's
-     native light-gray default, which stayed the same regardless of
-     light/dark mode and looked visually disconnected from the app shell. */
+  /* Custom scrollbar */
   * {
     scrollbar-width: thin;
     scrollbar-color: var(--border) var(--surface);
@@ -103,6 +134,7 @@ html.light {
     background-color: var(--border-bright);
   }
 
+  /* Autofill theming */
   @keyframes onAutofillStart { from {} to {} }
   input:-webkit-autofill,
   textarea:-webkit-autofill,
@@ -141,6 +173,7 @@ html.light {
     transition: background-color 600000s 0s, color 600000s 0s;
   }
 }
+
 @layer utilities {
   .text-gradient {
     background: linear-gradient(to right, #00C2FF, #7B61FF);
@@ -168,6 +201,7 @@ html.light {
     box-shadow: 0 4px 24px rgba(16, 24, 43, 0.08);
   }
 }
+
 /* Move sonner close button to the right side */
 [data-sonner-toast] [data-close-button] {
   left: auto !important;

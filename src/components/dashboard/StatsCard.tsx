@@ -18,7 +18,7 @@ export default function StatsCard({ title, value, icon: Icon, trend, trendUp }: 
         </div>
         {trend && (
           <span
-            className={`text-xs font-medium px-2 py-0.5 rounded-full ${
+            className={`text-sm font-medium px-2.5 py-1 rounded-full ${
               trendUp
                 ? "bg-[var(--success-bg)] text-success"
                 : "bg-text-tertiary/10 text-text-tertiary"
@@ -29,7 +29,7 @@ export default function StatsCard({ title, value, icon: Icon, trend, trendUp }: 
         )}
       </div>
       <p className="text-2xl font-bold text-text-primary mb-1">{value}</p>
-      <p className="text-sm text-text-secondary">{title}</p>
+      <p className="text-base text-text-secondary">{title}</p>
     </div>
   );
 }

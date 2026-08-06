@@ -116,6 +116,29 @@ export default function BlogEditablePreview({
           )}
 
           {paragraphs.map((p, i) => {
+            // ── IMAGE BLOCK: render inline, not editable as text ────────
+            if (p.type === "image") {
+              return (
+                <figure key={i} className="my-6 flex flex-col items-center py-2">
+                  <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={p.image_data}
+                      alt={p.text || "Document image"}
+                      className="max-w-full h-auto max-h-[600px] object-contain"
+                      loading="lazy"
+                    />
+                  </div>
+                  {p.text && (
+                    <figcaption className="mt-2 text-center text-xs text-text-tertiary italic">
+                      {p.text}
+                    </figcaption>
+                  )}
+                </figure>
+              );
+            }
+
+            // ── TEXT / HEADING BLOCK: editable as before ─────────────────
             const align = alignClass[p.alignment] ?? "text-left";
             const isEditing = editingIndex === i;
             const textClass = p.level

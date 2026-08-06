@@ -34,13 +34,13 @@ export default function DocumentScanSummaryList({
                 : "border-border bg-surface hover:border-border-bright"
             }`}
           >
-            <div className="w-8 h-8 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center shrink-0">
-              <FileText className="w-4 h-4 text-accent" />
+            <div className="w-9 h-9 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center shrink-0">
+              <FileText className="w-[18px] h-[18px] text-accent" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-text-primary truncate">{item.title}</p>
-              <p className="flex items-center gap-1 text-xs text-text-tertiary mt-0.5">
-                <ScanSearch className="w-3 h-3" />
+              <p className="text-base font-medium text-text-primary truncate">{item.title}</p>
+              <p className="flex items-center gap-1 text-sm text-text-tertiary mt-0.5">
+                <ScanSearch className="w-3.5 h-3.5" />
                 {item.scan_count > 0
                   ? `${item.scan_count} ATS scan${item.scan_count > 1 ? "s" : ""}`
                   : "Not scanned yet"}

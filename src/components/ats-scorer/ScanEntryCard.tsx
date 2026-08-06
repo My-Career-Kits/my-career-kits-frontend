@@ -14,7 +14,7 @@ interface ScanEntryCardProps {
   isLoading: boolean;
   uploadHref: string;
   generateHref: string;
-  scanBasePath: string; // "/ats-scorer/resume" or "/ats-scorer/cover-letter"
+  scanBasePath: string;
 }
 
 export default function ScanEntryCard({
