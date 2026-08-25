@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { BarChart3 } from "lucide-react";
+import { btnGhostCls, btnPrimaryCls } from "@/lib/documentToolUi";
 
 interface AtsScorerEmptyStateProps {
   docType: "resume" | "cover letter";
@@ -27,13 +28,13 @@ export default function AtsScorerEmptyState({ docType, uploadHref, generateHref 
       <div className="flex items-center gap-3">
         <Link
           href={uploadHref}
-          className="px-4 py-2 rounded-lg text-sm font-medium bg-white/[0.04] text-text-secondary hover:text-text-primary hover:bg-white/[0.08] transition-all"
+          className={btnGhostCls}
         >
           Upload {docType}
         </Link>
         <Link
           href={generateHref}
-          className="px-5 py-2.5 rounded-lg bg-accent text-black text-sm font-semibold hover:bg-accent-dark transition-colors shadow-[0_0_20px_rgba(0,194,255,0.3)]"
+          className={btnPrimaryCls}
         >
           Generate {docType}
         </Link>

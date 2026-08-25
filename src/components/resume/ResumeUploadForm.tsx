@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useRef } from "react";
 import { UploadCloud, FileText, X, Loader2 } from "lucide-react";
+import { submitBtnCls } from "@/lib/documentToolUi";
 
 const ACCEPTED_EXTENSIONS = ["pdf", "docx"];
 const MAX_SIZE_BYTES = 5 * 1024 * 1024;
@@ -129,7 +130,7 @@ export default function ResumeUploadForm({ onUpload, isUploading }: ResumeUpload
       <button
         onClick={() => selectedFile && onUpload(selectedFile)}
         disabled={!selectedFile || isUploading}
-        className="w-full py-3.5 rounded-xl bg-accent text-black font-bold text-base hover:bg-accent-dark active:scale-[0.99] transition-all flex items-center justify-center gap-2.5 shadow-[0_4px_24px_rgba(0,194,255,0.25)] disabled:opacity-50 disabled:pointer-events-none disabled:shadow-none"
+        className={submitBtnCls}
       >
         {isUploading ? (
           <>

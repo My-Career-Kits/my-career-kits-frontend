@@ -12,6 +12,7 @@ import { useResumeList } from "@/hooks/useResumeList";
 import { useRouter } from "next/navigation";
 import { queryClient } from "@/lib/queryClient";
 import { fetchResumeDetail } from "@/hooks/useResumeDetail";
+import { pageHeaderCls, pageSubCls, btnPrimaryCls, btnSecondaryCls } from "@/lib/documentToolUi";
 
 export default function ResumeListPage() {
   const router = useRouter();
@@ -25,22 +26,29 @@ export default function ResumeListPage() {
       <div className="max-w-5xl mx-auto space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-text-primary">My Resumes</h1>
-            <p className="text-text-secondary mt-1 text-sm">
+            <h1 className={pageHeaderCls}>My Resumes</h1>
+            <p className={pageSubCls}>
               Manage and generate your resumes
             </p>
           </div>
           <div className="flex items-center gap-3">
             <Link
+                href="/resume/new"
+                className={`inline-flex items-center gap-2 ${btnSecondaryCls}`}
+                >
+                <FileText className="w-4 h-4" />
+                Build Manually
+            </Link>
+            <Link
               href="/resume/upload"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border bg-background text-text-secondary hover:text-text-primary hover:border-border-bright transition-all text-sm font-semibold"
+              className={`inline-flex items-center gap-2 ${btnSecondaryCls}`}
             >
               <UploadCloud className="w-4 h-4" />
               Upload File
             </Link>
             <Link
               href="/resume/generate"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent text-black text-sm font-semibold hover:bg-accent-dark transition-colors shadow-[0_0_20px_rgba(0,194,255,0.3)]"
+              className={`inline-flex items-center gap-2 ${btnPrimaryCls}`}
             >
               <Plus className="w-4 h-4" />
               Generate with AI

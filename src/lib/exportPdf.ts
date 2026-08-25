@@ -1,5 +1,5 @@
 import { createElement, Fragment } from "react";
-import type { CoverLetter, Resume } from "@/types";
+import type { CoverLetter, Resume, ManualResumeData } from "@/types";
 import { resolveResumeHeader, buildContactLine } from "@/lib/resumeHeader";
 import { parseRawResumeText } from "@/lib/resumeTextFormat";
 
@@ -153,6 +153,15 @@ function splitIntoParagraphs(rawText: string): string[] {
  *    plain indented lines, so every list section reads consistently —
  *    matching how professional resume templates uniformly bullet all lists,
  *    not just work history.
+ * 5. Manual resumes (source === "manual") now have their own branch. Their
+ *    `content` is ManualResumeData, not ResumeContent — different field
+ *    names entirely (role/org/dates/desc instead of job_title/company/
+ *    duration/bullet_points, comma-string skills instead of string[],
+ *    a single free-form `custom` section instead of separate projects/
+ *    certifications/achievements arrays). Running the generated-resume
+ *    code on this shape is what threw ("skills.join is not a function")
+ *    since a comma string has no .join. This branch reads the manual shape
+ *    directly and respects the user's chosen sectionOrder/sectionVisible.
  */
 export async function exportResumeToPdf(
   resume: Resume,
@@ -181,6 +190,11 @@ export async function exportResumeToPdf(
     name: {
       fontSize: 22, // was 20
       fontFamily: "Times-Bold",
+    },
+    titleLine: {
+      fontSize: 11,
+      color: "#444444",
+      marginTop: 4,
     },
     contactLine: {
       fontSize: 9.5,
@@ -234,10 +248,8 @@ export async function exportResumeToPdf(
     },
   });
 
-  const header = resolveResumeHeader(resume, fallbackUser);
-  const contactLine = buildContactLine(header);
-
   const isUploaded = resume.source === "uploaded";
+  const isManual = resume.source === "manual";
 
   // Shared bullet-dot renderer, used for Experience as well as every other
   // list section (Education, Projects, Certifications, Achievements) so the
@@ -308,6 +320,182 @@ export async function exportResumeToPdf(
     saveAs(blob, filename);
     return;
   }
+
+  if (isManual) {
+    const manual = resume.content as unknown as ManualResumeData;
+
+    const name = manual.name?.trim() || fallbackUser?.name || "";
+    const contactLine = [manual.email, manual.phone, manual.location, manual.link]
+      .filter((part) => part && part.trim())
+      .join("   ·   ");
+    const skills = (manual.skills ?? "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const visible = (key: keyof typeof manual.sectionVisible) =>
+      manual.sectionVisible?.[key] ?? true;
+
+    const order = manual.sectionOrder?.length
+      ? manual.sectionOrder
+      : (["summary", "experience", "education", "skills", "custom"] as const);
+
+    const sectionBuilders: Record<string, () => ReturnType<typeof createElement> | null> = {
+      summary: () =>
+        manual.summary?.trim()
+          ? createElement(
+              View,
+              { key: "summary" },
+              createElement(Text, { style: styles.sectionTitle }, "Professional Summary"),
+              createElement(Text, { style: styles.paragraph }, manual.summary)
+            )
+          : null,
+
+      skills: () =>
+        skills.length > 0
+          ? createElement(
+              View,
+              { key: "skills" },
+              createElement(Text, { style: styles.sectionTitle }, "Skills"),
+              createElement(Text, { style: styles.skillsRow }, skills.join("   ·   "))
+            )
+          : null,
+
+      experience: () =>
+        manual.experience?.length > 0
+          ? createElement(
+              View,
+              { key: "experience" },
+              createElement(Text, { style: styles.sectionTitle }, "Experience"),
+              ...manual.experience.map((exp, i) => {
+                const bullets = (exp.desc ?? "")
+                  .split("\n")
+                  .map((line) => line.trim())
+                  .filter(Boolean);
+                return createElement(
+                  View,
+                  { key: exp.id ?? i, style: styles.expBlock },
+                  createElement(
+                    View,
+                    { style: styles.expRow },
+                    createElement(Text, { style: styles.expTitle }, exp.role),
+                    createElement(Text, { style: styles.expDuration }, exp.dates)
+                  ),
+                  createElement(Text, { style: styles.expCompany }, exp.org),
+                  ...bullets.map((point, j) =>
+                    createElement(
+                      View,
+                      { key: j, style: styles.bullet },
+                      createElement(Text, { style: styles.bulletDot }, "•"),
+                      createElement(Text, { style: styles.bulletText }, point)
+                    )
+                  )
+                );
+              })
+            )
+          : null,
+
+      education: () =>
+        manual.education?.length > 0
+          ? createElement(
+              View,
+              { key: "education" },
+              createElement(Text, { style: styles.sectionTitle }, "Education"),
+              ...manual.education.map((edu, i) => {
+                const bullets = (edu.desc ?? "")
+                  .split("\n")
+                  .map((line) => line.trim())
+                  .filter(Boolean);
+                return createElement(
+                  View,
+                  { key: edu.id ?? i, style: styles.expBlock },
+                  createElement(
+                    View,
+                    { style: styles.expRow },
+                    createElement(Text, { style: styles.expTitle }, edu.degree),
+                    createElement(Text, { style: styles.expDuration }, edu.dates)
+                  ),
+                  createElement(Text, { style: styles.expCompany }, edu.org),
+                  ...bullets.map((point, j) =>
+                    createElement(
+                      View,
+                      { key: j, style: styles.bullet },
+                      createElement(Text, { style: styles.bulletDot }, "•"),
+                      createElement(Text, { style: styles.bulletText }, point)
+                    )
+                  )
+                );
+              })
+            )
+          : null,
+
+      custom: () =>
+        manual.custom?.length > 0
+          ? createElement(
+              View,
+              { key: "custom" },
+              createElement(Text, { style: styles.sectionTitle }, manual.customTitle || "Additional"),
+              ...manual.custom.map((item, i) => {
+                const bullets = (item.desc ?? "")
+                  .split("\n")
+                  .map((line) => line.trim())
+                  .filter(Boolean);
+                return createElement(
+                  View,
+                  { key: item.id ?? i, style: styles.expBlock },
+                  createElement(
+                    View,
+                    { style: styles.expRow },
+                    createElement(Text, { style: styles.expTitle }, item.heading),
+                    createElement(Text, { style: styles.expDuration }, item.dates)
+                  ),
+                  item.org ? createElement(Text, { style: styles.expCompany }, item.org) : createElement(Fragment),
+                  ...bullets.map((point, j) =>
+                    createElement(
+                      View,
+                      { key: j, style: styles.bullet },
+                      createElement(Text, { style: styles.bulletDot }, "•"),
+                      createElement(Text, { style: styles.bulletText }, point)
+                    )
+                  )
+                );
+              })
+            )
+          : null,
+    };
+
+    const sections = order
+      .filter((key) => visible(key as keyof typeof manual.sectionVisible))
+      .map((key) => sectionBuilders[key]?.())
+      .filter((el): el is ReturnType<typeof createElement> => Boolean(el));
+
+    const doc = createElement(
+      Document,
+      null,
+      createElement(
+        Page,
+        { size: "A4", style: styles.page },
+        createElement(
+          View,
+          { style: styles.headerBlock },
+          name ? createElement(Text, { style: styles.name }, name) : createElement(Fragment),
+          manual.title?.trim()
+            ? createElement(Text, { style: styles.titleLine }, manual.title)
+            : createElement(Fragment),
+          contactLine
+            ? createElement(Text, { style: styles.contactLine }, contactLine)
+            : createElement(Fragment)
+        ),
+        ...sections
+      )
+    );
+    const blob = await pdf(doc).toBlob();
+    saveAs(blob, filename);
+    return;
+  }
+
+  const header = resolveResumeHeader(resume, fallbackUser);
+  const contactLine = buildContactLine(header);
 
   const content = resume.content;
   const skills = content?.skills ?? [];

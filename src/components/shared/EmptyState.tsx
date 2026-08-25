@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { FileX, type LucideIcon } from "lucide-react";
+import { btnPrimaryCls } from "@/lib/documentToolUi";
 
 interface EmptyStateProps {
   title: string;
@@ -29,7 +30,7 @@ export default function EmptyState({ title, description, icon: Icon = FileX, act
       {action && (
         <button
           onClick={action.onClick}
-          className="px-5 py-2.5 rounded-lg bg-accent text-black text-sm font-semibold hover:bg-accent-dark transition-colors shadow-[0_0_20px_rgba(0,194,255,0.3)]"
+          className={btnPrimaryCls}
         >
           {action.label}
         </button>

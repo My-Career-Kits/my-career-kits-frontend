@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { ScanSearch } from "lucide-react";
 import DocumentSelect from "@/components/shared/DocumentSelect";
+import { btnPrimaryCls } from "@/lib/documentToolUi";
 
 interface DocumentPickerItem {
   uuid: string;
@@ -43,7 +44,7 @@ export default function DocumentPickerDropdown({
       <button
         onClick={() => selected && onConfirm(selected)}
         disabled={!selected || disabled}
-        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-accent text-black text-sm font-semibold hover:bg-accent-dark transition-colors shadow-[0_0_20px_rgba(0,194,255,0.3)] disabled:opacity-50 disabled:pointer-events-none"
+        className={`w-full flex items-center justify-center gap-2 ${btnPrimaryCls}`}
       >
         <ScanSearch className="w-4 h-4" /> {actionLabel}
       </button>

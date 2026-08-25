@@ -3,17 +3,57 @@
 import type { Resume } from "@/types";
 import { resolveResumeHeader, buildContactLine } from "@/lib/resumeHeader";
 import DocumentRenderer from "@/components/shared/DocumentRenderer";
+import ResumeManualPreview from "./ResumeManualPreview";
 
 interface ResumePreviewProps {
   resume: Resume;
   currentUser?: { name?: string; email?: string };
+  /**
+   * Set this when ResumePreview is rendered inside a parent that already
+   * draws its own bordered/padded card (e.g. resume/[uuid]/page.tsx's
+   * cardTightCls wrapper, or resume/generate/page.tsx's preview wrapper).
+   * Without it, generated/uploaded resumes end up double-boxed: one card
+   * from the parent, one from here, with a visible gap between them.
+   */
+  embedded?: boolean;
 }
 
-export default function ResumePreview({ resume, currentUser }: ResumePreviewProps) {
+export default function ResumePreview({ resume, currentUser, embedded = false }: ResumePreviewProps) {
+  // Only generated/uploaded resumes need this component to draw its own
+  // card -- manual/template resumes already get a full "page" card from
+  // ClassicTemplate/ModernTemplate/CompactTemplate, so this never adds a
+  // border there regardless of `embedded`.
+  //
+  // Two variants: `cardCls` keeps a min-height, used ONLY for the empty
+  // "No preview available" / "Loading..." placeholder states, where a
+  // short centered message still needs some room. `contentCls` has no
+  // forced min-height, used for actual rendered content, so a short
+  // resume's card hugs its real content instead of leaving a big empty
+  // gap before the bottom border -- same as every other card on the site.
+  const cardCls = embedded
+    ? "w-full min-h-[600px]"
+    : "rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px]";
+  const contentCls = embedded
+    ? "w-full"
+    : "rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto";
+
   if (!resume) {
     return (
-      <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px] flex items-center justify-center text-text-tertiary text-sm">
+      <div className={`${cardCls} flex items-center justify-center text-text-tertiary text-sm`}>
         Loading resume...
+      </div>
+    );
+  }
+
+  const isManual = resume.source === "manual" || (resume.content && typeof resume.content === "object" && "template" in resume.content);
+  if (isManual) {
+    // Non-embedded still gets its own card-ish wrapper (the template's own
+    // card handles border/bg there). Embedded drops even this padding so
+    // it sits flush inside the parent's card, exactly like the
+    // generated/uploaded branches below.
+    return (
+      <div className={embedded ? "overflow-auto flex justify-center" : "p-2 md:p-4 overflow-auto flex justify-center"}>
+        <ResumeManualPreview data={resume.content as any} zoom={100} embedded={embedded} />
       </div>
     );
   }
@@ -27,13 +67,13 @@ export default function ResumePreview({ resume, currentUser }: ResumePreviewProp
       const rawText = resume.raw_text ?? "";
       if (!rawText.trim()) {
         return (
-          <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px] flex items-center justify-center">
+          <div className={`${cardCls} flex items-center justify-center`}>
             <p className="text-sm text-text-secondary">No preview available.</p>
           </div>
         );
       }
       return (
-        <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px]">
+        <div className={contentCls}>
           <div className="text-sm leading-7 text-text-secondary whitespace-pre-wrap">
             {rawText}
           </div>
@@ -42,7 +82,7 @@ export default function ResumePreview({ resume, currentUser }: ResumePreviewProp
     }
 
     return (
-      <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px]">
+      <div className={contentCls}>
         <DocumentRenderer blocks={paragraphs} />
       </div>
     );
@@ -63,7 +103,7 @@ export default function ResumePreview({ resume, currentUser }: ResumePreviewProp
   const bulletItemClass = "text-sm text-text-secondary leading-relaxed";
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-8 max-w-3xl mx-auto min-h-[600px] text-text-primary">
+    <div className={`${contentCls} text-text-primary`}>
       {/* Header */}
       <div className="border-b border-border pb-4 mb-6 text-center">
         <h1 className="text-2xl font-bold text-text-primary">{header.name}</h1>

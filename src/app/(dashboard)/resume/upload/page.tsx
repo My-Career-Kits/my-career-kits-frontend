@@ -9,6 +9,7 @@ import PageTransition from "@/components/shared/PageTransition";
 import AIProcessingIndicator from "@/components/shared/AIProcessingIndicator";
 import { useUploadResume } from "@/hooks/useUploadResume";
 import { parseBackendError } from "@/lib/api";
+import { cardCls, pageHeaderCls, pageSubCls, submitBtnCls } from "@/lib/documentToolUi";
 
 const ACCEPTED_EXTENSIONS = ["pdf", "docx"];
 const MAX_SIZE_BYTES = 5 * 1024 * 1024;
@@ -101,16 +102,16 @@ export default function ResumeUploadPage() {
         <AIProcessingIndicator stages={AI_STAGES} isVisible={isUploading} />
 
         <div className="mb-6 text-center md:text-left">
-          <h1 className="text-2xl font-bold text-text-primary tracking-tight">
+          <h1 className={pageHeaderCls}>
             Upload Resume
           </h1>
-          <p className="text-text-secondary mt-1 text-sm">
+          <p className={pageSubCls}>
             Already have a resume? Upload it as a PDF or Word document to save and
             analyze it here.
           </p>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl border border-border bg-surface p-8 md:p-10 shadow-sm">
+        <div className={`relative overflow-hidden ${cardCls}`}>
           <AnimatePresence>
             {isUploading && (
               <div className="absolute inset-x-0 top-0 h-[2px] overflow-hidden">
@@ -188,7 +189,7 @@ export default function ResumeUploadPage() {
             <button
               onClick={handleUpload}
               disabled={!selectedFile || isUploading}
-              className="w-full py-3 rounded-xl bg-accent text-black font-semibold text-sm hover:bg-accent-dark active:scale-[0.99] transition-all flex items-center justify-center gap-2.5 shadow-[0_4px_24px_rgba(0,194,255,0.25)] disabled:opacity-70 disabled:pointer-events-none"
+              className={submitBtnCls}
             >
               <AnimatePresence mode="wait" initial={false}>
                 {isUploading ? (

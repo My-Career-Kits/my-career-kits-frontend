@@ -11,6 +11,7 @@ import { useUpdateResume } from "@/hooks/useUpdateResume";
 import { useDeleteResume } from "@/hooks/useDeleteResume";
 import DeleteConfirmModal from "@/components/shared/DeleteConfirmModal";
 import { queryClient } from "@/lib/queryClient";
+import { btnGhostCls, btnAccentGhostCls, btnDangerGhostCls, badgeMutedCls } from "@/lib/documentToolUi";
 
 interface ResumeCardProps {
   resume: ResumeListItem;
@@ -116,8 +117,8 @@ export default function ResumeCard({ resume, onMouseEnter, index = 0 }: ResumeCa
                 >
                   {resume.title}
                 </Link>
-                <span className="px-2 py-0.5 rounded-full text-xs font-medium uppercase tracking-wide bg-white/[0.06] text-text-tertiary shrink-0">
-                  {resume.source === "uploaded" ? "Uploaded" : "AI Generated"}
+                <span className={`${badgeMutedCls} shrink-0`}>
+                  {resume.source === "uploaded" ? "Uploaded" : resume.source === "manual" ? "Manual" : "AI Generated"}
                 </span>
                 <button
                   onClick={() => setIsEditing(true)}
@@ -144,19 +145,19 @@ export default function ResumeCard({ resume, onMouseEnter, index = 0 }: ResumeCa
         <div className="flex items-center gap-2 border-t border-border pt-4">
           <Link
             href={`/resume/${resume.uuid}`}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium bg-white/[0.04] text-text-secondary hover:text-text-primary hover:bg-white/[0.08] transition-all"
+            className={btnGhostCls}
           >
             <Eye className="w-4 h-4" /> View
           </Link>
           <button
             onClick={() => router.push(`/ats-scorer/resume/${resume.uuid}`)}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium bg-white/[0.04] text-text-secondary hover:text-accent hover:bg-accent/10 transition-all"
+            className={btnAccentGhostCls}
             >
             <BarChart3 className="w-4 h-4" /> ATS Score
           </button>
           <button
             onClick={() => setShowDeleteModal(true)}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium bg-white/[0.04] text-text-secondary hover:text-danger hover:bg-danger/10 transition-all ml-auto opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+            className={`${btnDangerGhostCls} ml-auto opacity-0 group-hover:opacity-100 focus-visible:opacity-100`}
           >
             <Trash2 className="w-4 h-4" />
           </button>

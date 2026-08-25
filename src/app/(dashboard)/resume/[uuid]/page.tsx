@@ -18,6 +18,15 @@ import { useUpdateResume } from "@/hooks/useUpdateResume";
 import { useDeleteResume } from "@/hooks/useDeleteResume";
 import { useAuth } from "@/hooks/useAuth";
 import type { ResumeContent } from "@/types";
+import {
+  cardTightCls,
+  cardSmCls,
+  btnGhostSmCls,
+  btnAccentGhostSmCls,
+  btnPrimaryCls,
+  btnDangerOutlineCls,
+  badgeMutedXsCls,
+} from "@/lib/documentToolUi";
 
 const sidebarPanel: Variants = {
   hidden: { opacity: 0, y: 10 },
@@ -85,6 +94,21 @@ export default function ResumeDetailPage() {
     }
   };
 
+  // Manual resumes are edited in the builder (it already knows how to load
+  // and save ManualResumeData via useResumeBuilderDraft's edit mode).
+  // ResumeEditForm only understands the AI-generated ResumeContent shape
+  // (personal_info, skills: string[], experience[].bullet_points, etc.) —
+  // feeding it ManualResumeData throws (e.g. "skills.map is not a
+  // function", since manual skills is a comma-separated string).
+  const handleEditClick = () => {
+    if (!resume) return;
+    if (resume.source === "manual") {
+      router.push(`/resume/new?edit=${uuid}`);
+      return;
+    }
+    setIsEditing(true);
+  };
+
   if (isPending || !resume) {
     if (isError) {
       return (
@@ -117,7 +141,7 @@ export default function ResumeDetailPage() {
   return (
     <PageTransition>
       <div className="max-w-6xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
           {/* Left - Preview (60%) */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
@@ -125,20 +149,20 @@ export default function ResumeDetailPage() {
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-3"
           >
-            <div className="rounded-xl border border-border bg-surface p-6">
+            <div className={`${cardTightCls} min-h-[90vh]`}>
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
                   <h2 className="text-base font-semibold text-text-primary">{resume.title}</h2>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-medium uppercase tracking-wide bg-white/[0.06] text-text-tertiary">
-                    {resume.source === "uploaded" ? "Uploaded" : "AI Generated"}
+                  <span className={badgeMutedXsCls}>
+                    {resume.source === "uploaded" ? "Uploaded" : resume.source === "manual" ? "Manual" : "AI Generated"}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
                   {!isEditing && (
                     <>
                       <button
-                        onClick={() => setIsEditing(true)}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] text-text-secondary hover:text-text-primary hover:bg-white/[0.08] transition-all"
+                        onClick={handleEditClick}
+                        className={btnGhostSmCls}
                       >
                         <Pencil className="w-3.5 h-3.5" />
                         Edit
@@ -146,7 +170,7 @@ export default function ResumeDetailPage() {
                       <button
                         onClick={handleDownloadPDF}
                         disabled={isDownloading}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] text-text-secondary hover:text-accent hover:bg-accent/10 transition-all disabled:opacity-50 disabled:pointer-events-none"
+                        className={`${btnAccentGhostSmCls} disabled:opacity-50 disabled:pointer-events-none`}
                       >
                         {isDownloading ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -175,7 +199,7 @@ export default function ResumeDetailPage() {
                   />
                 )
               ) : (
-                <ResumePreview resume={resume} currentUser={fallbackUser} />
+                <ResumePreview resume={resume} currentUser={fallbackUser} embedded />
               )}
             </div>
           </motion.div>
@@ -187,7 +211,7 @@ export default function ResumeDetailPage() {
               initial="hidden"
               animate="show"
               variants={sidebarPanel}
-              className="rounded-xl border border-border bg-surface p-5"
+              className={cardSmCls}
             >
               <h3 className="text-sm font-semibold text-text-primary mb-4">Details</h3>
               <div className="space-y-3">
@@ -221,11 +245,11 @@ export default function ResumeDetailPage() {
               initial="hidden"
               animate="show"
               variants={sidebarPanel}
-              className="rounded-xl border border-border bg-surface p-5 space-y-3"
+              className={`${cardSmCls} space-y-3`}
             >
               <button
                 onClick={() => router.push(`/ats-scorer/resume/new?resume=${uuid}`)}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-accent text-black text-sm font-semibold hover:bg-accent-dark transition-colors shadow-[0_0_20px_rgba(0,194,255,0.3)]"
+                className={`w-full flex items-center justify-center gap-2 ${btnPrimaryCls}`}
               >
                 <BarChart3 className="w-4 h-4" />
                 Get ATS Score
@@ -234,7 +258,7 @@ export default function ResumeDetailPage() {
               <button
                 onClick={() => setShowDeleteModal(true)}
                 disabled={isDeleting}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-danger/40 hover:bg-danger/10 text-danger text-sm font-medium transition-all disabled:opacity-50"
+                className={`w-full ${btnDangerOutlineCls}`}
               >
                 <Trash2 className="w-4 h-4" />
                 {isDeleting ? "Deleting..." : "Delete Resume"}

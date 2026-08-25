@@ -12,7 +12,7 @@ export interface UserSettings {
   job_alerts: boolean;
 }
 
-export type ResumeSource = "generated" | "uploaded";
+export type ResumeSource = "generated" | "uploaded" | "manual";
 
 export interface ResumeListItem {
   uuid: string;
@@ -186,6 +186,24 @@ export interface ResumeGenerateInput {
   projects?: ResumeProjectInput[];
   certifications?: ResumeCertificationInput[];
   achievements?: ResumeAchievementInput[];
+}
+
+export interface ManualResumeData {
+  name: string;
+  title: string;
+  email: string;
+  phone: string;
+  location: string;
+  link: string;
+  summary: string;
+  skills: string;
+  experience: Array<{ id: string; role: string; org: string; dates: string; desc: string }>;
+  education: Array<{ id: string; degree: string; org: string; dates: string; desc: string }>;
+  customTitle: string;
+  custom: Array<{ id: string; heading: string; org: string; dates: string; desc: string }>;
+  sectionOrder: Array<"summary" | "experience" | "education" | "skills" | "custom">;
+  sectionVisible: Record<string, boolean>;
+  template: "classic" | "modern" | "compact";
 }
 
 export interface CoverLetterGenerateInput {
