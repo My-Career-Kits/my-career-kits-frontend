@@ -10,6 +10,7 @@ import { useUpdateCoverLetter } from "@/hooks/useUpdateCoverLetter";
 import { useDeleteCoverLetter } from "@/hooks/useDeleteCoverLetter";
 import DeleteConfirmModal from "@/components/shared/DeleteConfirmModal";
 import { queryClient } from "@/lib/queryClient";
+import { btnGhostCls, btnAccentGhostCls, btnDangerGhostCls, badgeMutedCls } from "@/lib/documentToolUi";
 
 interface CoverLetterCardProps {
   coverLetter: CoverLetterListItem;
@@ -120,7 +121,7 @@ export default function CoverLetterCard({ coverLetter, index = 0 }: CoverLetterC
                 >
                   {coverLetter.title}
                 </Link>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-medium uppercase tracking-wide bg-white/[0.06] text-text-tertiary shrink-0">
+                <span className={`${badgeMutedCls} shrink-0`}>
                   {coverLetter.source === "uploaded" ? "Uploaded" : "AI Generated"}
                 </span>
                 <button
@@ -148,21 +149,21 @@ export default function CoverLetterCard({ coverLetter, index = 0 }: CoverLetterC
         <div className="flex items-center gap-2 border-t border-border pt-3.5">
           <Link
             href={`/cover-letter/${coverLetter.uuid}`}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] text-text-secondary hover:text-text-primary hover:bg-white/[0.08] transition-all"
+            className={btnGhostCls}
           >
             <Eye className="w-3.5 h-3.5" />
             View
           </Link>
           <button
             onClick={() => router.push(`/ats-scorer/cover-letter/${coverLetter.uuid}`)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] text-text-secondary hover:text-accent hover:bg-accent/10 transition-all"
+            className={btnAccentGhostCls}
             >
             <BarChart3 className="w-3.5 h-3.5" />
             ATS Score
           </button>
           <button
             onClick={() => setShowDeleteModal(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] text-text-secondary hover:text-danger hover:bg-danger/10 transition-all ml-auto opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+            className={`${btnDangerGhostCls} ml-auto opacity-0 group-hover:opacity-100 focus-visible:opacity-100`}
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>

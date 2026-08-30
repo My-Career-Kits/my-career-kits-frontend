@@ -39,7 +39,7 @@ export function useEntryList<T, E extends Record<string, string | undefined>>(
           const copy = [...prev];
           const current = { ...(copy[i] ?? ({} as E)) };
           clearErrorKeys.forEach((k) => {
-            current[k] = undefined;
+            delete current[k];
           });
           copy[i] = current;
           return copy;

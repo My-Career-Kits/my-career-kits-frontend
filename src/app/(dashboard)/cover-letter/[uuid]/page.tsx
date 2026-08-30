@@ -16,6 +16,15 @@ import { useCoverLetterDetail } from "@/hooks/useCoverLetterDetail";
 import { useUpdateCoverLetter } from "@/hooks/useUpdateCoverLetter";
 import { useDeleteCoverLetter } from "@/hooks/useDeleteCoverLetter";
 import type { CoverLetterContent } from "@/types";
+import {
+  cardTightCls,
+  cardSmCls,
+  btnGhostSmCls,
+  btnAccentGhostSmCls,
+  btnPrimaryCls,
+  btnDangerOutlineCls,
+  badgeMutedXsCls,
+} from "@/lib/documentToolUi";
 
 const sidebarPanel: Variants = {
   hidden: { opacity: 0, y: 10 },
@@ -129,11 +138,11 @@ export default function CoverLetterDetailPage() {
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-3"
           >
-            <div className="rounded-xl border border-border bg-surface p-6">
+            <div className={cardTightCls}>
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
                   <h2 className="text-base font-semibold text-text-primary">{coverLetter.title}</h2>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-medium uppercase tracking-wide bg-white/[0.06] text-text-tertiary">
+                  <span className={badgeMutedXsCls}>
                     {coverLetter.source === "uploaded" ? "Uploaded" : "AI Generated"}
                   </span>
                 </div>
@@ -141,7 +150,7 @@ export default function CoverLetterDetailPage() {
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => setIsEditing(true)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] text-text-secondary hover:text-text-primary hover:bg-white/[0.08] transition-all"
+                      className={btnGhostSmCls}
                     >
                       <Pencil className="w-3.5 h-3.5" />
                       Edit
@@ -149,7 +158,7 @@ export default function CoverLetterDetailPage() {
                     <button
                       onClick={handleDownloadPDF}
                       disabled={isDownloading}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] text-text-secondary hover:text-accent hover:bg-accent/10 transition-all disabled:opacity-50 disabled:pointer-events-none"
+                      className={`${btnAccentGhostSmCls} disabled:opacity-50 disabled:pointer-events-none`}
                     >
                       {isDownloading ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -183,7 +192,7 @@ export default function CoverLetterDetailPage() {
               initial="hidden"
               animate="show"
               variants={sidebarPanel}
-              className="rounded-xl border border-border bg-surface p-5"
+              className={cardSmCls}
             >
               <h3 className="text-sm font-semibold text-text-primary mb-4">Details</h3>
               <div className="space-y-3">
@@ -220,11 +229,11 @@ export default function CoverLetterDetailPage() {
               initial="hidden"
               animate="show"
               variants={sidebarPanel}
-              className="rounded-xl border border-border bg-surface p-5 space-y-3"
+              className={`${cardSmCls} space-y-3`}
             >
               <button
                 onClick={() => router.push(`/ats-scorer/cover-letter/new?coverLetter=${uuid}`)}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-accent text-black text-sm font-semibold hover:bg-accent-dark transition-colors shadow-[0_0_20px_rgba(0,194,255,0.3)]"
+                className={`w-full flex items-center justify-center gap-2 ${btnPrimaryCls}`}
               >
                 <BarChart3 className="w-4 h-4" />
                 Get ATS Score
@@ -233,7 +242,7 @@ export default function CoverLetterDetailPage() {
               <button
                 onClick={() => setShowDeleteModal(true)}
                 disabled={isDeleting}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-red-800 hover:bg-red-950 text-red-400 text-sm font-medium transition-all disabled:opacity-50"
+                className={`w-full ${btnDangerOutlineCls}`}
               >
                 <Trash2 className="w-4 h-4" />
                 {isDeleting ? "Deleting..." : "Delete Cover Letter"}

@@ -15,6 +15,7 @@ import { useGenerateCoverLetter } from "@/hooks/useGenerateCoverLetter";
 import { useResumeList } from "@/hooks/useResumeList";
 import { useAuth } from "@/hooks/useAuth";
 import { parseBackendError } from "@/lib/api";
+import { inputCls, pageHeaderCls, pageSubCls, submitBtnCls, cardCls } from "@/lib/documentToolUi";
 
 // ---------------------------------------------------------------------------
 // Schema — all min-2 constraints, job_description min-100, optionals allow ""
@@ -36,16 +37,6 @@ const AI_STAGES = [
   "Crafting your letter...",
   "Polishing the tone...",
 ];
-
-// ---------------------------------------------------------------------------
-// Shared input class builder — text-sm to match the rest of the app
-// (ResumeEditForm / CoverLetterEditForm both use text-sm; this page was the
-// one outlier at text-base)
-// ---------------------------------------------------------------------------
-const inputCls = (hasError: boolean) =>
-  `w-full bg-background border rounded-xl px-4 py-2.5 text-sm text-text-primary placeholder:text-text-tertiary/60 focus:border-accent focus:outline-none focus:shadow-[0_0_0_4px_rgba(0,194,255,0.08)] transition-all disabled:opacity-60 disabled:cursor-not-allowed ${
-    hasError ? "border-danger bg-danger/5" : "border-border hover:border-border-bright"
-  }`;
 
 // ---------------------------------------------------------------------------
 // Small typed ref-merge helper — replaces the `as any` / `as never` casts
@@ -124,10 +115,10 @@ export default function Page() {
         <AIProcessingIndicator stages={AI_STAGES} isVisible={isPending} />
 
         <div className="mb-6 text-center md:text-left">
-          <h1 className="text-2xl font-bold text-text-primary tracking-tight">
+          <h1 className={pageHeaderCls}>
             Create Cover Letter
           </h1>
-          <p className="text-text-secondary mt-1 text-sm">
+          <p className={pageSubCls}>
             Align your profile with any targeted role description using AI coaching mechanics.
           </p>
         </div>
@@ -135,7 +126,7 @@ export default function Page() {
         {/* Card — no more opacity/scale freeze on the whole form. Fields disable
             individually (subtle, standard) and a slim top progress bar carries
             the "something is happening" signal instead of dimming everything. */}
-        <div className="relative overflow-hidden rounded-2xl border border-border bg-surface p-6 md:p-8 shadow-sm">
+        <div className={`relative overflow-hidden ${cardCls}`}>
           <AnimatePresence>
             {isPending && (
               <div className="absolute inset-x-0 top-0 h-[2px] overflow-hidden">
@@ -260,9 +251,7 @@ export default function Page() {
                 ref={mergeRefs(descReg.ref, descRef)}
                 rows={7}
                 placeholder="Paste the raw job description here..."
-                className={`w-full bg-background border rounded-xl px-4 py-2.5 text-sm text-text-primary placeholder:text-text-tertiary/60 focus:border-accent focus:outline-none focus:shadow-[0_0_0_4px_rgba(0,194,255,0.08)] resize-none transition-all disabled:opacity-60 disabled:cursor-not-allowed ${
-                  errors.job_description ? "border-danger bg-danger/5" : "border-border hover:border-border-bright"
-                }`}
+                className={`${inputCls(!!errors.job_description)} resize-none`}
                 onKeyDown={(e) => {
                   if (e.key === "Tab" && !e.shiftKey && !resumes?.length) {
                     e.preventDefault();
@@ -308,7 +297,7 @@ export default function Page() {
                 ref={submitRef}
                 type="submit"
                 disabled={isPending}
-                className="w-full py-3 rounded-xl bg-accent text-black font-semibold text-sm hover:bg-accent-dark active:scale-[0.99] transition-all flex items-center justify-center gap-2.5 shadow-[0_4px_24px_rgba(0,194,255,0.25)] disabled:opacity-70 disabled:pointer-events-none"
+                className={submitBtnCls}
               >
                 <AnimatePresence mode="wait" initial={false}>
                   {isPending ? (

@@ -43,14 +43,15 @@ export default function DashboardHome() {
 
       {/* Stats — 4 cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatsCard icon={FileText} title="Total Resumes" value={resumes?.length ?? 0} />
-        <StatsCard icon={Mail} title="Cover Letters" value={coverLetters?.length ?? 0} />
+        <StatsCard icon={FileText} title="Total Resumes" value={resumes?.length ?? 0} href="/resume" />
+        <StatsCard icon={Mail} title="Cover Letters" value={coverLetters?.length ?? 0} href="/cover-letter" />
         <StatsCard
           icon={BarChart2}
           title="Avg Resume ATS"
           value={avgResumeScore !== null ? `${avgResumeScore}/100` : "—"}
           trend={totalResumeScans ? `${totalResumeScans} scan${totalResumeScans !== 1 ? "s" : ""}` : "No analyses yet"}
           trendUp={totalResumeScans > 0}
+          href="/ats-scorer/resume"
         />
         <StatsCard
           icon={TrendingUp}
@@ -58,6 +59,7 @@ export default function DashboardHome() {
           value={avgCLScore !== null ? `${avgCLScore}/100` : "—"}
           trend={totalCLScans ? `${totalCLScans} scan${totalCLScans !== 1 ? "s" : ""}` : "No analyses yet"}
           trendUp={totalCLScans > 0}
+          href="/ats-scorer/cover-letter"
         />
       </div>
 
@@ -92,7 +94,7 @@ export default function DashboardHome() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="rounded-xl border border-border bg-surface p-5">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-text-primary">Recent Resumes</h3>
+            <h5 className="font-semibold text-text-primary">Recent Resumes</h5>
             <Link href="/resume" className="text-xs text-accent hover:underline flex items-center gap-1">
               View all <ArrowRight className="w-3 h-3" />
             </Link>
@@ -116,7 +118,7 @@ export default function DashboardHome() {
         </div>
         <div className="rounded-xl border border-border bg-surface p-5">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-text-primary">Recent Cover Letters</h3>
+            <h5 className="font-semibold text-text-primary">Recent Cover Letters</h5>
             <Link href="/cover-letter" className="text-xs text-accent hover:underline flex items-center gap-1">
               View all <ArrowRight className="w-3 h-3" />
             </Link>

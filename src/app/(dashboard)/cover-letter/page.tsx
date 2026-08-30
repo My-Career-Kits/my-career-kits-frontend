@@ -10,6 +10,7 @@ import ErrorAlert from "@/components/shared/ErrorAlert";
 import StatsCard from "@/components/dashboard/StatsCard";
 import { useCoverLetterList } from "@/hooks/useCoverLetterList";
 import { useRouter } from "next/navigation";
+import { pageHeaderCls, pageSubCls, btnPrimaryCls, btnSecondaryCls } from "@/lib/documentToolUi";
 
 export default function CoverLetterListPage() {
   const router = useRouter();
@@ -24,22 +25,22 @@ export default function CoverLetterListPage() {
       <div className="max-w-5xl mx-auto space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-text-primary">My Cover Letters</h1>
-            <p className="text-text-secondary mt-1 text-sm">
+            <h1 className={pageHeaderCls}>My Cover Letters</h1>
+            <p className={pageSubCls}>
               Manage and generate your cover letters
             </p>
           </div>
           <div className="flex items-center gap-3">
             <Link
               href="/cover-letter/upload"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border bg-background text-text-secondary hover:text-text-primary hover:border-border-bright transition-all text-sm font-semibold"
+              className={`inline-flex items-center gap-2 ${btnSecondaryCls}`}
             >
               <UploadCloud className="w-4 h-4" />
               Upload File
             </Link>
             <Link
               href="/cover-letter/generate"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent text-black text-sm font-semibold hover:bg-accent-dark transition-colors shadow-[0_0_20px_rgba(0,194,255,0.3)]"
+              className={`inline-flex items-center gap-2 ${btnPrimaryCls}`}
             >
               <Plus className="w-4 h-4" />
               Generate New
