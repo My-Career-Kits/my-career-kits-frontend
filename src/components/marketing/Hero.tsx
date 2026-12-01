@@ -98,7 +98,7 @@ export function Hero() {
       <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-6 py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:py-24">
         <div>
           <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-text-tertiary">
-            Resume · Cover letter · ATS check · Job search
+            Resume · ATS check · Job search · Cover letter 
           </p>
 
           <h1 className="mt-5 text-[clamp(2.2rem,4.4vw,3.4rem)] font-bold leading-[1.1] tracking-tight text-text-primary">
